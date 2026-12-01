@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2458b8"><title>Englisch · Vokabeltest 03</title>
+<style>
+:root{font:17px system-ui,-apple-system,sans-serif;color:#172235;background:#f6f8fc}*{box-sizing:border-box}body{max-width:620px;margin:auto;padding:20px}a{color:#2458b8;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:1.75rem;margin:14px 0 4px}h2{font-size:1.25rem}p{line-height:1.45}section{background:white;border:1px solid #e4e9f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #1d30400a}button,input{font:inherit;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin:5px 5px 5px 0}button{cursor:pointer;background:white}button.primary{background:#2458b8;color:white;border-color:#2458b8}button:disabled{opacity:.55;cursor:default}small,.muted{color:#637084}.progress{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e5e9ef}.progress span{height:100%}.secure{background:#36a269}.once{background:#e8bb42}.open{background:#e5e9ef}#round-progress{width:100%;height:8px;accent-color:#2458b8}</style></head>
+<body><a id="back" href="../">‹ Englisch</a><h1>Vokabeltest 03</h1><p class="muted">Theme 2: At school · Seiten 214–215 · Freitag, 04.12.2026</p>
+<section><strong>Lernstand lokal in diesem Browser</strong><p class="muted">Dieser Prototyp synchronisiert noch nicht mit der Cloud.</p><h2 id="goal"></h2><div class="progress" id="bar" aria-label="Lernfortschritt"></div><p id="counts"></p><small>Grün: zweimal gewusst. Gelb: einmal gewusst. Grau: noch offen. Deutsch → Englisch und Englisch → Deutsch zählen getrennt.</small></section>
+<section id="app" aria-live="polite"></section>
+<script>
+const vocab=[["at school","in der Schule"],
+["first","erste/r/s"],
+["problem","Schwierigkeit, Problem"],
+["late","(zu) spät"],
+["wrong","falsch"],
+["tie","Krawatte"],
+["scarf (plural: scarves)","Schal"],
+["uniform","Uniform"],
+["only","nur"],
+["I'm sorry. / Sorry.","Entschuldigung. / Tut mir leid."],
+["to have","haben"],
+["bus stop","Bushaltestelle"],
+["here","hier"],
+["of","von"],
+["Choose the best title for the phone call.","Finde den passendsten Titel für das Telefongespräch."],
+["rule","Regel"],
+["way","Weg, Art und Weise"],
+["classroom","Klassenzimmer"],
+["to watch","beobachten, zuschauen, anschauen"],
+["canteen","Kantine, Mensa"],
+["club","Klub, Verein, Arbeitsgemeinschaft"],
+["different","anders, andere(r/s), verschieden"],
+["no","kein/e"],
+["to look at","(sich) ansehen, anschauen"],
+["school bag","Schultasche"],
+["pencil case","Federmäppchen"],
+["pencil","Bleistift"],
+["pen","Kugelschreiber"],
+["felt tip","Filzstift"],
+["exercise book","Übungsheft"],
+["folder","Mappe, Hefter"],
+["pencil sharpener","Anspitzer"],
+["rubber","Radiergummi"],
+["scissors (plural only)","Schere"],
+["glue","Klebstoff"],
+["ruler","Lineal"],
+["calculator","Taschenrechner"],
+["rude","unhöflich"],
+["friendly","freundlich"],
+["strict","streng, genau"],
+["quiet","leise, ruhig"],
+["to start","anfangen"],
+["to open","öffnen, aufschlagen"],
+["to knock","klopfen, stoßen"],
+["teacher","Lehrer/in"],
+["Sorry I'm late.","Entschuldigung, dass ich zu spät komme."],
+["Tell us about yourself.","Erzähl uns etwas über dich."],
+["don't (do not)","nicht tun, nicht machen"],
+["to talk (about/with)","sprechen, reden (über/mit)"],
+["in class","im Unterricht"],
+["Please go on.","Mach(t) bitte weiter."],
+["loser","Verlierer/in"],
+["to sit down","sich (hin)setzen"],
+["to put on","anziehen"],
+["floor","Boden"],
+["more","(noch) mehr, weitere/r/s"],
+["to find","finden"],
+["to clean","sauber machen, reinigen, putzen"],
+["board","Brett, Tafel"],
+["to do","machen, tun"],
+["homework (no plural)","Hausaufgaben"],
+["lesson","(Unterrichts)stunde"],
+["time","Zeit, Uhrzeit"]];
+const cards=vocab.flatMap(([en,de],i)=>[{id:i+"-de-en",prompt:de,answer:en,direction:"Deutsch → Englisch"},{id:i+"-en-de",prompt:en,answer:de,direction:"Englisch → Deutsch"}]);
+const KEY="hbg5-26-englisch-test-03-v1",params=new URLSearchParams(location.search),routed=params.get("p"),local=params.get("local");
+let profile=routed||local||"Demo",locked=!!(routed||local),db={profiles:{}},round=[],index=0,score=0;
+const $=id=>document.getElementById(id);
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||{profiles:{}}}catch{db={profiles:{}}}db.profiles||={};db.profiles[profile]||={cards:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch{return false}}
+function state(){return db.profiles[profile].cards}
+function stats(){let n=[0,0,0];cards.forEach(c=>n[state()[c.id]?.level||0]++);$("goal").textContent=Math.round(n[2]/cards.length*100)+" % sicher";$("counts").textContent=n[2]+" sicher · "+n[1]+" einmal gewusst · "+n[0]+" offen";$("bar").replaceChildren(...[2,1,0].map((v,i)=>{const s=document.createElement("span");s.className=["secure","once","open"][i];s.style.width=(n[v]/cards.length*100)+"%";return s}))}
+function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(primary)b.className="primary";b.onclick=fn;$("app").append(b);return b}
+function line(text,tag="p"){const el=document.createElement(tag);el.textContent=text;$("app").append(el);return el}
+function home(){stats();$("app").replaceChildren();if(!locked){const label=document.createElement("label");label.textContent="Lernprofil ";const input=document.createElement("input");input.id="profile";input.value=profile;input.autocomplete="nickname";label.append(input);$("app").append(label);button("Profil laden",()=>{const v=input.value.trim();if(v){profile=v.slice(0,40);load();home()}})}line(vocab.length+" Vokabeleinträge · "+cards.length+" Karten · 8 Karten pro Runde");button("Runde starten",start,true)}
+function start(){const pool=[...cards];round=[];for(let j=0;j<8;j++){const w=pool.map(c=>[5,6,1][state()[c.id]?.level||0]);let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(k<w.length-1&&(r-=w[k])>=0)k++;round.push(pool.splice(k,1)[0])}index=0;score=0;render()}
+function render(){$("app").replaceChildren();if(index>=round.length){line("Runde beendet","h2");line(score+" von 8 gewusst");button("Noch eine Runde",start,true);if(!locked)button("Profil wechseln",home);return}const c=round[index];line("Karte "+(index+1)+" von 8 · "+c.direction);const p=document.createElement("progress");p.id="round-progress";p.max=8;p.value=index;$("app").append(p);line(c.prompt,"h2");const reveal=button("Lösung aufdecken",()=>{reveal.remove();line(c.answer,"h2");const feedback=line("Hast du die Übersetzung gewusst?");const yes=button("Gewusst",()=>grade(true),true),no=button("Nicht gewusst",()=>grade(false));function grade(ok){yes.disabled=no.disabled=true;const s=state()[c.id]||{level:0,right:0,wrong:0};s.level=ok?Math.min(2,s.level+1):0;s.right+=ok?1:0;s.wrong+=ok?0:1;state()[c.id]=s;if(!save()){line("Speicherung fehlgeschlagen. Bitte erneut versuchen.");yes.disabled=no.disabled=false;return}if(ok)score++;stats();feedback.textContent=ok?"Gewusst!":"Diese Karte wird wiederholt.";setTimeout(()=>{index++;render()},550)}},true)}
+$("back").href="../"+(routed?"?p="+encodeURIComponent(routed):local?"?local="+encodeURIComponent(local):"");
+load();home();
+</script></body></html>
