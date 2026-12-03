@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2458b8"><title>Englisch · Vokabeltest 03</title>
 <style>
-:root{font:17px system-ui,-apple-system,sans-serif;color:#172235;background:#f6f8fc}*{box-sizing:border-box}body{max-width:620px;margin:auto;padding:20px}a{color:#2458b8;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:1.75rem;margin:14px 0 4px}h2{font-size:1.25rem}p{line-height:1.45}section{background:white;border:1px solid #e4e9f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #1d30400a}button,input{font:inherit;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin:5px 5px 5px 0}button{cursor:pointer;background:white}button.primary{background:#2458b8;color:white;border-color:#2458b8}button:disabled{opacity:.55;cursor:default}small,.muted{color:#637084}.progress{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e5e9ef}.progress span{height:100%}.secure{background:#36a269}.once{background:#e8bb42}.open{background:#e5e9ef}#round-progress{width:100%;height:8px;accent-color:#2458b8}</style></head>
+:root{font:17px system-ui,-apple-system,sans-serif;color:#172235;background:#f6f8fc}*{box-sizing:border-box}body{max-width:620px;margin:auto;padding:20px}a{color:#2458b8;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:1.75rem;margin:14px 0 4px}h2{font-size:1.25rem}p{line-height:1.45}section{background:white;border:1px solid #e4e9f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #1d30400a}button,input{font:inherit;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin:5px 5px 5px 0}button{cursor:pointer;background:white}button.primary{background:#2458b8;color:white;border-color:#2458b8}button:disabled{opacity:.55;cursor:default}small,.muted{color:#637084}.progress{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e5e9ef}.progress span{height:100%}.secure{background:#36a269}.once{background:#e8bb42}.open{background:#e5e9ef}#round-progress{width:100%;height:8px;accent-color:#2458b8}.daily-fill{display:block;height:100%;background:#36a269;transition:width .25s ease}.badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border:1px solid #e1e6ee;border-radius:12px}.badge.locked{opacity:.48}.badge-icon{font-size:30px}.badge small{font-size:13px}</style></head>
 <body><a id="back" href="../">‹ Englisch</a><h1>Vokabeltest 03</h1><p class="muted">Theme 2: At school · Seiten 214–215 · Freitag, 04.12.2026</p>
-<section><strong id="sync-status" role="status">Cloud-Lernstand wird geladen …</strong><p class="muted" id="sync-details">Antworten bleiben offline auf diesem Gerät gespeichert.</p><h2 id="goal"></h2><div class="progress" id="bar" aria-label="Lernfortschritt"></div><p id="counts"></p><small>Grün: zweimal gewusst. Gelb: einmal gewusst. Grau: noch offen. Deutsch → Englisch und Englisch → Deutsch zählen getrennt.</small></section>
+<section><strong id="sync-status" role="status">Cloud-Lernstand wird geladen …</strong><p class="muted" id="sync-details">Tagesfortschritt startet täglich bei 0. Gelernte Karten bringen bei erfolgreicher Wiederholung mehr Fortschritt.</p><h2 id="goal">0 % heute geschafft</h2><div class="progress" id="bar" role="progressbar" aria-label="Tagesfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="daily-fill" id="bar-fill" style="width:0%"></span></div><p id="daily-counts"></p><p id="counts"></p><small>Der Balken zählt nur den heutigen Lerntag. Der Langzeitstand bleibt erhalten. Grün: zweimal gewusst. Gelb: einmal gewusst. Grau: noch offen.</small><div id="badges"></div></section>
 <section id="app" aria-live="polite"></section>
 <script src="../../shared/cloud-transport.js"></script>
 <script>
@@ -71,20 +71,149 @@ const vocab=[["at school","in der Schule"],
 ["lesson","(Unterrichts)stunde"],
 ["time","Zeit, Uhrzeit"]];
 const cards=vocab.flatMap(([en,de],i)=>[{id:i+"-de-en",prompt:de,answer:en,direction:"Deutsch → Englisch"},{id:i+"-en-de",prompt:en,answer:de,direction:"Englisch → Deutsch"}]);
-const transport=window.HBG_CLOUD_TRANSPORT,params=new URLSearchParams(location.search),credential=transport?.credentials(location.search,location.hash,localStorage),profile=credential?.slug,appId="englisch-test-03",KEY="hbg5-26-englisch-test-03-v1",cacheKey=KEY+":events:"+profile;
-let events=[],state={},round=[],index=0,score=0,busy=false,again=false;
-const $=id=>document.getElementById(id),client=credential?transport.createClient(credential):null;
+const transport=window.HBG_CLOUD_TRANSPORT,credential=transport?.credentials(location.search,location.hash,localStorage),profile=credential?.slug,appId="englisch-test-03",KEY="hbg5-26-englisch-test-03-v1",cacheKey=KEY+":events:"+profile;
+let events=[],state={},progressData=null,round=[],index=0,score=0,busy=false,again=false,roundLogged=false;
+const $=id=>document.getElementById(id),client=credential?transport.createClient(credential):null,DAY=86400000;
+function berlinDay(date=new Date()){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(date)}
+function ordinal(day){const[y,m,d]=day.split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/DAY)}
+function dayGap(a,b){return Math.max(0,ordinal(b)-ordinal(a))}
+function eventDay(e){const value=e.data?.dailyDate;if(typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value))return value;const t=Date.parse(e.at);return Number.isFinite(t)?berlinDay(new Date(t)):berlinDay()}
 function read(){try{const x=JSON.parse(localStorage.getItem(cacheKey)||"[]");return Array.isArray(x)?x:[]}catch{return[]}}
 function persist(){if(profile)localStorage.setItem(cacheKey,JSON.stringify(events))}
-function merge(rows){const map=new Map(events.map(e=>[e.id,e]));for(const r of rows||[]){if(typeof r.event_data?.ok==="boolean")map.set(r.event_id,{id:r.event_id,appId,cardId:r.card_id,data:r.event_data,at:r.occurred_at,pending:false})}events=[...map.values()];persist();rebuild()}
-function rebuild(){state={};for(const e of [...events].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||a.id.localeCompare(b.id))){const s=state[e.cardId]||{level:0};s.level=e.data.ok?Math.min(2,s.level+1):0;state[e.cardId]=s}stats()}
-async function sync(){if(!client)return;if(busy){again=true;return}busy=true;try{for(const e of events.filter(e=>e.pending)){await client.append(e);e.pending=false;persist()}merge(await client.read(appId));$("sync-status").textContent="Cloud-Lernstand synchronisiert";$("sync-details").textContent="Profil "+profile+" · offline gespeicherte Antworten werden bei Verbindung übertragen"}catch{$("sync-status").textContent="Offline · Lernstand bleibt auf diesem Gerät gespeichert";$("sync-details").textContent="Cloud-Synchronisierung wird bei der nächsten Verbindung erneut versucht."}finally{busy=false;if(again){again=false;void sync()}}}
-function stats(){let n=[0,0,0];cards.forEach(c=>n[state[c.id]?.level||0]++);$("goal").textContent=Math.round(n[2]/cards.length*100)+" % sicher";$("counts").textContent=n[2]+" sicher · "+n[1]+" einmal gewusst · "+n[0]+" offen";$("bar").replaceChildren(...[2,1,0].map((v,i)=>{const s=document.createElement("span");s.className=["secure","once","open"][i];s.style.width=(n[v]/cards.length*100)+"%";return s}))}
+function buildProgress(){
+ const mastery={},days={},sorted=[...events].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||String(a.id).localeCompare(String(b.id)));
+ let completedRounds=0,answerEvents=0;
+ for(const e of sorted){
+  const data=e.data||{};
+  if(data.type==="round_complete"){completedRounds++;continue}
+  if(typeof data.ok!=="boolean")continue;
+  answerEvents++;
+  const id=String(e.cardId),date=eventDay(e),daily=days[date]||(days[date]={credit:0,answers:0,correct:0,errors:0,confirmed:{},attempts:{}});
+  daily.answers++;daily.attempts[id]=(daily.attempts[id]||0)+1;
+  if(date===berlinDay()){daily.today=true}
+  if(!data.ok)daily.errors++;
+  else daily.correct++;
+  if(data.ok&&!daily.confirmed[id]){
+   const weight=Number(data.dailyCredit);
+   if(Number.isFinite(weight)&&weight>0){daily.credit=Math.min(100,daily.credit+Math.min(26,weight));daily.confirmed[id]=true}
+  }
+  const m=mastery[id]||(mastery[id]={level:0,stability:1,last:null,success:0,fail:0});
+  const gap=m.last?dayGap(m.last,date):0;
+  if(data.ok){
+   m.level=Math.min(2,m.level+1);
+   m.stability=Math.min(120,Math.max(1,m.stability)*(gap?1.5+Math.min(1,gap/Math.max(1,m.stability)):1.12));
+   m.success++;
+  }else{
+   m.level=0;m.stability=Math.max(1,m.stability*.45);m.fail++;
+  }
+  m.last=date;
+ }
+ const today=berlinDay(),daily=days[today]||{credit:0,answers:0,correct:0,errors:0,confirmed:{},attempts:{}};
+ const completedDays=Object.keys(days).filter(d=>days[d].credit>=100).sort();
+ const afterWeek=completedDays.some((d,i)=>completedDays.slice(0,i).some(prev=>dayGap(prev,d)>=7));
+ return{mastery,days,today:daily,completedRounds,answerEvents,completedDays,badges:{started:completedRounds>0||answerEvents>=8,first100:completedDays.length>0,threeDays:completedDays.length>=3,master:afterWeek}};
+}
+function rebuild(){progressData=buildProgress();state=progressData.mastery;stats()}
+function contribution(id){
+ const d=progressData?.today||{credit:0,errors:0,confirmed:{}},m=state[id]||{level:0,stability:1,last:null};
+ if(d.credit>=100||d.confirmed[id])return 0;
+ const gap=m.last?dayGap(m.last,berlinDay()):0;
+ const retention=m.last?Math.pow(.9,gap/Math.max(1,m.stability||1)):.35;
+ const base=m.level>=2?21:m.level===1?15:8;
+ const recallBonus=m.level>0?(retention>=.75?4:retention>=.45?2:0):0;
+ const spacingBonus=Math.min(6,Math.floor(gap/3));
+ const penalty=Math.min(base-2,(d.errors||0)*3);
+ return Math.max(2,Math.min(26,base+recallBonus+spacingBonus-penalty));
+}
+function badgeHTML(){const b=progressData?.badges||{},items=[["🌱","Losgelegt!","Erste Trainingsrunde abgeschlossen.",b.started],["🏆","100 % geschafft!","Zum ersten Mal 100 % an einem Tag.",b.first100],["🏅","Drangeblieben!","100 % an drei verschiedenen Tagen.",b.threeDays],["👑","Wissensprofi!","Nach mindestens sieben Tagen erneut 100 %.",b.master]];return '<h3>Deine Auszeichnungen</h3><div class="badge-grid">'+items.map(([icon,label,detail,won])=>'<div class="badge'+(won?"":" locked")+'"><div class="badge-icon">'+(won?icon:"🔒")+'</div><strong>'+label+'</strong><small>'+(won?"Freigeschaltet":detail)+'</small></div>').join("")+'</div>'}
+function stats(){
+ if(!progressData)progressData=buildProgress();
+ const d=progressData.today,pct=Math.min(100,Math.round(d.credit));
+ $("goal").textContent=pct+" % heute geschafft";
+ $("bar-fill").style.width=pct+"%";
+ $("bar").setAttribute("aria-valuenow",String(pct));
+ $("daily-counts").textContent="Heute: "+d.answers+" Karten bearbeitet · "+d.correct+" gewusst · "+d.errors+" nicht gewusst";
+ let n=[0,0,0];cards.forEach(c=>n[state[c.id]?.level||0]++);
+ $("counts").textContent="Langzeitstand: "+n[2]+" sicher · "+n[1]+" einmal gewusst · "+n[0]+" offen";
+ $("badges").innerHTML=badgeHTML();
+}
 function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;if(primary)b.className="primary";$("app").append(b);return b}
 function line(text,tag="p"){const el=document.createElement(tag);el.textContent=text;$("app").append(el);return el}
-function home(){stats();$("app").replaceChildren();if(!credential){line("Bitte öffne den Test über deinen persönlichen Profillink.");return}line(vocab.length+" Vokabeleinträge · "+cards.length+" Karten · 8 Karten pro Runde");button("Runde starten",start,true)}
-function start(){const pool=[...cards];round=[];for(let j=0;j<8;j++){const weights=pool.map(c=>[5,6,1][state[c.id]?.level||0]);let r=Math.random()*weights.reduce((a,b)=>a+b,0),k=0;while(k<weights.length-1&&(r-=weights[k])>=0)k++;round.push(pool.splice(k,1)[0])}index=0;score=0;render()}
-function render(){$("app").replaceChildren();if(index>=round.length){line("Runde beendet","h2");line(score+" von 8 gewusst");button("Noch eine Runde",start,true);button("Übersicht",home);return}const c=round[index];line("Karte "+(index+1)+" von 8 · "+c.direction);const p=document.createElement("progress");p.id="round-progress";p.max=8;p.value=index;$("app").append(p);line(c.prompt,"h2");const reveal=button("Lösung aufdecken",()=>{reveal.remove();line(c.answer,"h2");const feedback=line("Hast du die Übersetzung gewusst?");const yes=button("Gewusst",()=>grade(true),true),no=button("Nicht gewusst",()=>grade(false));function grade(ok){yes.disabled=no.disabled=true;const e={id:crypto.randomUUID(),appId,cardId:c.id,data:{ok},at:new Date().toISOString(),pending:true};events.push(e);try{persist()}catch{events.pop();line("Speicherung fehlgeschlagen. Bitte erneut versuchen.");yes.disabled=no.disabled=false;return}if(ok)score++;rebuild();void sync();feedback.textContent=ok?"Gewusst!":"Diese Karte wird häufiger wiederholt.";setTimeout(()=>{index++;render()},650)}},true)}
+function merge(rows){
+ const map=new Map(events.map(e=>[e.id,e]));
+ for(const r of rows||[])map.set(r.event_id,{id:r.event_id,appId,cardId:r.card_id,data:r.event_data,at:r.occurred_at,pending:false});
+ events=[...map.values()];persist();rebuild();
+}
+async function sync(){
+ if(!client)return;
+ if(busy){again=true;return}
+ busy=true;
+ try{
+  for(const e of events.filter(e=>e.pending)){await client.append(e);e.pending=false;persist()}
+  merge(await client.read(appId));
+  $("sync-status").textContent="Cloud-Lernstand synchronisiert";
+  $("sync-details").textContent="Profil "+profile+" · offline gespeicherte Antworten werden bei Verbindung übertragen";
+ }catch{
+  $("sync-status").textContent="Offline · Lernstand bleibt auf diesem Gerät gespeichert";
+  $("sync-details").textContent="Antworten und Fortschritt werden bei der nächsten Verbindung abgeglichen.";
+ }finally{busy=false;if(again){again=false;void sync()}}
+}
+function home(){
+ rebuild();$("app").replaceChildren();
+ if(!credential){line("Bitte öffne den Test über deinen persönlichen Profillink.");return}
+ line(vocab.length+" Vokabeleinträge · "+cards.length+" Karten · 8 Karten pro Runde");
+ button("Runde starten",start,true);
+}
+function start(){
+ const pool=[...cards];round=[];roundLogged=false;score=0;
+ for(let j=0;j<8;j++){
+  const daily=progressData.today;
+  const weights=pool.map(c=>{
+   const m=state[c.id]||{level:0,stability:1,last:null},gap=m.last?dayGap(m.last,berlinDay()):0;
+   const recall=m.last?Math.pow(.9,gap/Math.max(1,m.stability||1)):.35;
+   const base=m.level>=2?2:m.level===1?6:5;
+   return base*(1+.5*(1-recall))*(daily.attempts[c.id]?Math.pow(.18,daily.attempts[c.id]):1);
+  });
+  let r=Math.random()*weights.reduce((a,b)=>a+b,0),k=0;
+  while(k<weights.length-1&&(r-=weights[k])>=0)k++;
+  round.push(pool.splice(k,1)[0]);
+ }
+ index=0;render();
+}
+function completeRound(){
+ if(roundLogged||!profile)return;
+ roundLogged=true;
+ events.push({id:crypto.randomUUID(),appId,cardId:"__round__",data:{type:"round_complete",dailyDate:berlinDay(),score,total:round.length},at:new Date().toISOString(),pending:true});
+ try{persist()}catch{events.pop();roundLogged=false;$("sync-status").textContent="Runde lokal beendet, Speicherung konnte nicht bestätigt werden."}
+ rebuild();void sync();
+}
+function render(){
+ $("app").replaceChildren();
+ if(index>=round.length){
+  completeRound();line("Runde beendet","h2");line(score+" von "+round.length+" gewusst");
+  button("Noch eine Runde",start,true);button("Übersicht",home);return;
+ }
+ const c=round[index];line("Karte "+(index+1)+" von "+round.length+" · "+c.direction);
+ const p=document.createElement("progress");p.id="round-progress";p.max=round.length;p.value=index;$("app").append(p);
+ line(c.prompt,"h2");
+ const reveal=button("Lösung aufdecken",()=>{
+  reveal.remove();line(c.answer,"h2");const feedback=line("Hast du die Übersetzung gewusst?");
+  const yes=button("Gewusst",()=>grade(true),true),no=button("Nicht gewusst",()=>grade(false));
+  function grade(ok){
+   yes.disabled=no.disabled=true;
+   const e={id:crypto.randomUUID(),appId,cardId:c.id,data:{ok,dailyDate:berlinDay(),dailyCredit:ok?contribution(c.id):0},at:new Date().toISOString(),pending:true};
+   events.push(e);
+   try{persist()}catch{events.pop();line("Speicherung fehlgeschlagen. Bitte erneut versuchen.");yes.disabled=no.disabled=false;return}
+   if(ok)score++;
+   rebuild();void sync();
+   feedback.textContent=ok?"Gewusst!":"Diese Karte wird häufiger wiederholt.";
+   setTimeout(()=>{index++;render()},650);
+  }
+ },true);
+}
 $("back").href="../"+(profile?"?p="+encodeURIComponent(profile):"");
-events=read();rebuild();if(credential){$("sync-status").textContent="Cloud-Lernstand wird geladen …";$("sync-details").textContent="Antworten bleiben auch offline auf diesem Gerät gespeichert.";void sync()}else{$("sync-status").textContent="Profil erforderlich";$("sync-details").textContent="Öffne den Test mit deinem persönlichen Profillink."}
-home();window.addEventListener("online",()=>void sync());window.addEventListener("focus",()=>void sync());</script></body></html>
+events=read();rebuild();
+if(credential){$("sync-status").textContent="Cloud-Lernstand wird geladen …";$("sync-details").textContent="Tagesfortschritt startet täglich bei 0. Gelernte Karten bringen bei erfolgreicher Wiederholung mehr Fortschritt.";void sync()}
+else{$("sync-status").textContent="Profil erforderlich";$("sync-details").textContent="Öffne den Test mit deinem persönlichen Profillink."}
+home();
+window.addEventListener("online",()=>void sync());window.addEventListener("focus",()=>{rebuild();void sync()});window.addEventListener("pageshow",rebuild);</script></body></html>
