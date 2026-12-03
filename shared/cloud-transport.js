@@ -27,7 +27,7 @@
       return response.json();
     }
     return Object.freeze({
-      read(appId) { return rpc("hbg_read_events", { p_app_id: appId }); },
+      async read(appId) { const rows=await rpc("hbg_read_events", { p_app_id: appId }); const daily=global.HBG_DAILY_MOTIVATION; if(daily&&Array.isArray(rows))for(const row of rows){const state=row.event_data?.state,snapshot=state?._hbgDaily||row.event_data?._hbgDaily;if(snapshot)daily.merge(appId,credential.slug,snapshot)} return rows; },
       append(event) {
         if (!event || !/^[0-9a-f-]{36}$/i.test(event.id || "")) throw Error("Invalid event id");
         return rpc("hbg_append_event", {

@@ -2,7 +2,7 @@
 (() => {
  const ns='hbg5-26-bio-ka01-';
  const oldNext=next, oldRate=rate;
- let queue=[], missed=[], inRound=false, answered=0;
+ let queue=[], missed=[], inRound=false, answered=0, roundLogged=false;
  const panel=document.createElement('div');
  panel.style.cssText='margin:16px 0;padding:12px;border:1px solid #ccd6e3;border-radius:10px;display:flex;gap:8px;flex-wrap:wrap';
  panel.innerHTML='<button id="bio-new-round" type="button">Neue Runde (8 Karten)</button><button id="bio-export" type="button">Lernstand sichern</button><button id="bio-import" type="button">Lernstand importieren</button><input id="bio-import-file" type="file" accept=".json,application/json" style="display:none"><small id="bio-round-status" style="width:100%"></small>';
@@ -20,13 +20,14 @@
   const s=state(),pool=eligible();
   const ranked=pool.map(c=>({c,weight:score(c,s)+Math.random()*8})).sort((a,b)=>b.weight-a.weight);
   queue=ranked.slice(0,Math.min(8,ranked.length)).map(x=>x.c.id);
-  missed=[];answered=0;inRound=true;next();
+  missed=[];answered=0;inRound=true;roundLogged=false;next();
  }
  next=function(){
   if(!inRound){oldNext();return;}
   if(!queue.length){
    if(missed.length){queue=missed.splice(0,Math.min(4,missed.length));}
    else {
+    if(!roundLogged){roundLogged=true;const s=state(),card=active?.id;daily().completeRound(card,s[card],(id,v)=>{if(bioCloud?.enabled&&current===bioCloud.slug)bioCloud.record(id,v)})}
     inRound=false;active=null;$('pic').removeAttribute('src');
     $('guess').style.display='none';$('answer').style.display='none';
     status.textContent='Runde abgeschlossen. Du kannst sofort eine weitere starten.';

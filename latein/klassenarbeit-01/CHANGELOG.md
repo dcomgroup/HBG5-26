@@ -1,3 +1,9 @@
+
+## v1.8.0 (2026-12-03)
+- Täglicher Lernfortschritt mit schnellerem Balkenaufbau bei sicher erinnerten Wiederholungskarten; langfristige Lernstände bleiben erhalten.
+- Dauerhafte Auszeichnungen für erste Runde, ersten 100%-Tag, drei perfekte Tage und erneute 100 % nach mindestens sieben Tagen.
+- Fortschritt wird pro App und Lernprofil getrennt gespeichert. Tageswechsel nach Europe/Berlin.
+- Keine Datenbankschema-Änderung.
 # Changelog
 
 - v1.7.0 (2026-11-22): Klassenarbeit 01 für den 01.12.2026 erweitert: Salve, Lektionen 1–3, sieben gewichtete Pflichtbereiche (30/20/15/10/10/10/5), 38 zusätzliche Grammatik-/Satz-/Sachfragen, gemeinsamer Lernzielbalken, gemischte Runden und optionales Bonuslevel zur ersten Klassenarbeit. Vorhandene Vokabel-IDs, Grammatik-IDs und Lernstände bleiben erhalten. Supabase-Schema unverändert. Statische JavaScript-Syntaxprüfung bestanden; Browser-, Cloud- und Zwei-Geräte-Abnahme noch offen.
