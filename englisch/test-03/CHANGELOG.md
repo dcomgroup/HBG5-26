@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.0 · 2026-12-03
+- Der Tagesfortschritt startet jeden Tag in der Zeitzone Europe/Berlin bei 0; der Langzeit-Lernstand und Auszeichnungen bleiben erhalten.
+- Richtig erinnerte, bereits gelernte Karten bringen bei Wiederholungen schneller Fortschritt. Pro Karte zählt pro Tag höchstens ein richtiger Abruf; Fehler bremsen den weiteren Tagesfortschritt.
+- Dauerhafte Auszeichnungen: erste Trainingsrunde, erster 100-%-Tag, 100 % an drei Tagen und erneute 100 % nach mindestens sieben Tagen.
+- Bestehende Eventdaten und die getrennten Profile bleiben erhalten. Tagesfortschritt und Rundenabschluss nutzen die bestehenden generischen Supabase-Events; keine Schemaänderung.
+- Verifikation: JavaScript-Syntax; deterministische Logikprüfung für täglichen Reset, schnellere Wiederholung, Begrenzung auf einen Fortschrittsbeitrag je Karte/Tag, Auszeichnungen und profilgetrennte Speicherung.
+
 ## v1.0.0 · 2026-12-02
 - Erstveröffentlichung: Theme 2: At school, Seiten 214–215; 63 Einträge, 126 getrennte Übersetzungskarten, acht Karten pro Runde.
 - Profilzugriff über die persönliche URL `?p=<profilkennung>`; eigener App-Namensraum `englisch-test-03`.
