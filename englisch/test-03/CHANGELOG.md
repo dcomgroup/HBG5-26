@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 · 2026-12-05
+- Theme 2: At school um Seite 216 ergänzt: 46 neue Vokabeleinträge; vorhandene Einträge mit zusätzlichen Bedeutungen erweitert. Insgesamt 109 Einträge und 218 Übersetzungskarten.
+- Seitenangabe aktualisiert; der frühere Prüfungstermin wurde aus der App-Überschrift entfernt.
+- Bestehende Kartennummern, Lernstände und Profilzuordnung bleiben erhalten; neue Einträge wurden angehängt. Supabase-Auswirkung: vorhandene Event-RPCs speichern neue Karten-IDs, keine Schemaänderung oder Migration.
+- Verifikation: JavaScript-Syntax und Karten-ID-/Vokabeleintragsprüfung; keine Datenbankänderung.
+
+# Changelog
+
 ## v1.1.0 · 2026-12-03
 - Der Tagesfortschritt startet jeden Tag in der Zeitzone Europe/Berlin bei 0; der Langzeit-Lernstand und Auszeichnungen bleiben erhalten.
 - Richtig erinnerte, bereits gelernte Karten bringen bei Wiederholungen schneller Fortschritt. Pro Karte zählt pro Tag höchstens ein richtiger Abruf; Fehler bremsen den weiteren Tagesfortschritt.

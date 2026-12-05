@@ -2,13 +2,13 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2458b8"><title>Englisch · Vokabeltest 03</title>
 <style>
 :root{font:17px system-ui,-apple-system,sans-serif;color:#172235;background:#f6f8fc}*{box-sizing:border-box}body{max-width:620px;margin:auto;padding:20px}a{color:#2458b8;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:1.75rem;margin:14px 0 4px}h2{font-size:1.25rem}p{line-height:1.45}section{background:white;border:1px solid #e4e9f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #1d30400a}button,input{font:inherit;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin:5px 5px 5px 0}button{cursor:pointer;background:white}button.primary{background:#2458b8;color:white;border-color:#2458b8}button:disabled{opacity:.55;cursor:default}small,.muted{color:#637084}.progress{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e5e9ef}.progress span{height:100%}.secure{background:#36a269}.once{background:#e8bb42}.open{background:#e5e9ef}#round-progress{width:100%;height:8px;accent-color:#2458b8}.daily-fill{display:block;height:100%;background:#36a269;transition:width .25s ease}.badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border:1px solid #e1e6ee;border-radius:12px}.badge.locked{opacity:.48}.badge-icon{font-size:30px}.badge small{font-size:13px}</style></head>
-<body><a id="back" href="../">‹ Englisch</a><h1>Vokabeltest 03</h1><p class="muted">Theme 2: At school · Seiten 214–215 · Freitag, 04.12.2026</p>
+<body><a id="back" href="../">‹ Englisch</a><h1>Vokabeltest 03</h1><p class="muted">Theme 2: At school · Seiten 214–216</p>
 <section><strong id="sync-status" role="status">Cloud-Lernstand wird geladen …</strong><p class="muted" id="sync-details">Tagesfortschritt startet täglich bei 0. Gelernte Karten bringen bei erfolgreicher Wiederholung mehr Fortschritt.</p><h2 id="goal">0 % heute geschafft</h2><div class="progress" id="bar" role="progressbar" aria-label="Tagesfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="daily-fill" id="bar-fill" style="width:0%"></span></div><p id="daily-counts"></p><p id="counts"></p><small>Der Balken zählt nur den heutigen Lerntag. Der Langzeitstand bleibt erhalten. Grün: zweimal gewusst. Gelb: einmal gewusst. Grau: noch offen.</small><div id="badges"></div></section>
 <section id="app" aria-live="polite"></section>
 <script src="../../shared/cloud-transport.js"></script>
 <script>
 const vocab=[["at school","in der Schule"],
-["first","erste/r/s"],
+["first","erste/r/s; zuerst, als Erstes"],
 ["problem","Schwierigkeit, Problem"],
 ["late","(zu) spät"],
 ["wrong","falsch"],
@@ -69,7 +69,53 @@ const vocab=[["at school","in der Schule"],
 ["to do","machen, tun"],
 ["homework (no plural)","Hausaufgaben"],
 ["lesson","(Unterrichts)stunde"],
-["time","Zeit, Uhrzeit"]];
+["time","Zeit, Uhrzeit"],
+["I'm not sure (about that).","Ich bin mir (dieser Sache) nicht sicher, ich weiß nicht genau."],
+["idea","Idee, Einfall"],
+["next","nächste(r, s)"],
+["outside","(dr)außen; außerhalb; hier: nach draußen"],
+["quite","ziemlich, ganz"],
+["sure","sicher"],
+["to fall down","hin(unter)fallen, (ein)stürzen"],
+["Thanks! (informal) / Thank you.","Danke!"],
+["to help","helfen"],
+["the same","der-/die-/dasselbe, der/die/das Gleiche"],
+["diary","Tagebuch, (Termin)kalender"],
+["music","Musik(unterricht)"],
+["I'm sorry for earlier.","Es tut mir leid wegen vorhin."],
+["to have lunch","zu Mittag essen"],
+["to meet","(sich) treffen"],
+["after","nach"],
+["real","wirklich, echt"],
+["both","beide(s)"],
+["French","Französisch(-); französisch"],
+["to make","machen, erstellen"],
+["to think","denken, glauben, meinen"],
+["stupid","dumm, blöd"],
+["I don't think so.","Das glaube ich nicht."],
+["pet","Haustier"],
+["IT room","Computerraum"],
+["art","Kunst(unterricht)"],
+["assembly hall","(Versammlungs)saal, Aula"],
+["library","Bibliothek, Bücherei"],
+["science","(Natur)wissenschaft"],
+["number","Ziffer, Nummer"],
+["subjects","Schulfächer"],
+["drama (no plural)","Schauspielerei, Theater(-)"],
+["English","Englisch"],
+["geography","Erdkunde, Geografie"],
+["history","Geschichte"],
+["maths (no plural)","Mathe"],
+["Spanish","Spanisch"],
+["technology","Technologie, Technik"],
+["RE (= religious education)","Religionslehre"],
+["PE (= physical education)","Sport(unterricht)"],
+["face","Gesicht"],
+["seat","(Sitz)platz"],
+["lunchbox","Lunchbox, Brot(zeit)dose"],
+["to have got","haben"],
+["to call","(an)rufen, nennen"],
+["grumpy","mürrisch, schlecht gelaunt"]];
 const cards=vocab.flatMap(([en,de],i)=>[{id:i+"-de-en",prompt:de,answer:en,direction:"Deutsch → Englisch"},{id:i+"-en-de",prompt:en,answer:de,direction:"Englisch → Deutsch"}]);
 const transport=window.HBG_CLOUD_TRANSPORT,credential=transport?.credentials(location.search,location.hash,localStorage),profile=credential?.slug,appId="englisch-test-03",KEY="hbg5-26-englisch-test-03-v1",cacheKey=KEY+":events:"+profile;
 let events=[],state={},progressData=null,round=[],index=0,score=0,busy=false,again=false,roundLogged=false;
