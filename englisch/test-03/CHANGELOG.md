@@ -6,8 +6,6 @@
 - Bestehende Kartennummern, Lernstände und Profilzuordnung bleiben erhalten; neue Einträge wurden angehängt. Supabase-Auswirkung: vorhandene Event-RPCs speichern neue Karten-IDs, keine Schemaänderung oder Migration.
 - Verifikation: JavaScript-Syntax und Karten-ID-/Vokabeleintragsprüfung; keine Datenbankänderung.
 
-# Changelog
-
 ## v1.1.0 · 2026-12-03
 - Der Tagesfortschritt startet jeden Tag in der Zeitzone Europe/Berlin bei 0; der Langzeit-Lernstand und Auszeichnungen bleiben erhalten.
 - Richtig erinnerte, bereits gelernte Karten bringen bei Wiederholungen schneller Fortschritt. Pro Karte zählt pro Tag höchstens ein richtiger Abruf; Fehler bremsen den weiteren Tagesfortschritt.
