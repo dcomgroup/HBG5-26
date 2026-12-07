@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.1 (2026-12-07)
+- Alle neun vom Nutzer bereitgestellten Originalbilder automatisch über assets.json laden; kein manueller Upload im Trainer nötig. Fallback für Offline-Geräte bleibt erhalten.
+- Bildpaket entspricht bytegenau den neun freigegebenen Originaldateien; bestehende Lernstände und Aufgaben-IDs bleiben unverändert.
+- Supabase-Auswirkung: keine.
+
 ## v0.2.0 (2026-12-07)
 - 121 Aufgaben in sechs Modulen, davon 66 mit Bildbezug. Auswahlfragen, Buchstaben-Zuordnung, Sortieren, freie Antworten mit Musterlösung.
 - Originalausschnitte über separates Bildpaket (assets.json oder einmaliger lokaler Import); Markierungen werden ohne Neuzeichnung der Geografie eingeblendet. Direkter Binär-Upload nicht verfügbar.
