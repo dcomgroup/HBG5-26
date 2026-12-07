@@ -1,2 +1,89 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gewi | Klassenarbeit 01</title><style>:root{font-family:system-ui,sans-serif;background:#f6f8fc;color:#172235}body{max-width:680px;margin:auto;padding:28px 18px}main{background:white;border:1px solid #e4e9f1;border-radius:15px;padding:20px;margin-top:24px}a{color:#2458b8}p{line-height:1.5}</style></head><body><a id="back" href="../../">Zur Übersicht</a><main><h1>Gewi: Klassenarbeit 01</h1><p>Gesellschaftswissenschaften · Mittwoch, 9. Dezember 2026</p><p>Die Lerninhalte folgen. Der Trainer ist noch nicht verfügbar.</p></main><script>const q=new URLSearchParams(location.search),u=new URL('../../',location.href);for(const k of ['p','local','demo'])if(q.has(k))u.searchParams.set(k,q.get(k));document.getElementById('back').href=u.href;</script></body></html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2458b8"><title>Gewi | Klassenarbeit 01</title>
+<style>
+:root{font:16px system-ui,sans-serif;background:#f4f7fb;color:#172235;--blue:#2458b8;--green:#24915a;--yellow:#eeb83f;--gray:#dfe5ee}*{box-sizing:border-box}body{max-width:720px;margin:auto;padding:20px 15px 70px}a{color:var(--blue)}h1{font-size:clamp(1.55rem,4.7vw,2rem);margin:.55em 0 .15em}h2{font-size:1.2rem;margin:.5em 0}p{line-height:1.5;margin:.65em 0}.muted{color:#607086;font-size:.88rem}.card{background:white;border:1px solid #dfe5ee;border-radius:17px;padding:17px;margin:12px 0;box-shadow:0 2px 6px #152b4510}button,input,textarea,select{font:inherit}button{border:1px solid #b8c7dc;background:#fff;color:#152b45;border-radius:12px;padding:13px 15px;min-height:44px;text-align:left;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2458b8;outline-offset:3px}button.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:650}button:disabled{cursor:default}button.correct{background:#e2f5e9;border-color:#24915a}button.wrong{background:#ffe5e2;border-color:#b3322c}.full{display:block;width:100%;margin:8px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.bar{height:13px;background:var(--gray);overflow:hidden;border-radius:10px;display:flex;margin:9px 0}.bar span{height:100%;transition:width .25s}.green{background:var(--green)}.yellow{background:var(--yellow)}.gray{background:var(--gray)}.module{display:block;width:100%;margin:9px 0}.badge{display:inline-block;font-size:1.5rem;margin-right:8px}.locked{filter:grayscale(1);opacity:.3}.figure{position:relative;width:100%;background:#fbfaf7;margin:12px 0;border-radius:8px;overflow:hidden}.figure svg,.figure img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}.figure svg{max-height:none}.figure svg text{font-weight:bold;font-family:Arial,sans-serif}.figure [data-label]{cursor:pointer}.figure [data-label]:focus-visible{outline:none;stroke:#0b4dc9;stroke-width:3px}.feedback{min-height:32px;padding:8px 0;font-weight:600;line-height:1.5}.feedback.ok{color:#17683b}.feedback.bad{color:#ab3029}.feedback.neutral{color:#425571}.answer{background:#edf4ff;border-radius:12px;padding:13px;margin:12px 0}.choice{width:100%;margin:5px 0}.chosen{margin:8px 0;padding:8px;background:#edf3fb;border-radius:8px}.warning{background:#fff7e6;border:1px solid #e5c785;border-radius:12px;padding:12px;font-size:.9rem}.hidden,[hidden]{display:none!important}.profile{font-size:.84rem;color:#647286}textarea{width:100%;min-height:90px;padding:9px;border:1px solid #becbdd;border-radius:10px}input[type=file]{max-width:100%}details summary{cursor:pointer}.tiny{font-size:.78rem}footer{margin-top:20px;color:#68768a;font-size:.8rem}body:has(#game:not([hidden])) #dashboard{display:none}
+</style></head>
+<body><header><a id="back" href="../../">‹ Zur Übersicht</a><h1>🌊 Gewi · Klassenarbeit 01</h1><p class="muted">Gesellschaftswissenschaften · Mittwoch, 9. Dezember 2026</p><p id="profile" class="profile"></p></header>
+<div id="storageWarning" class="warning" hidden>Der Browser erlaubt keine dauerhafte lokale Speicherung. Lernstände bleiben nur in dieser Sitzung erhalten.</div>
+<div id="assetPanel" class="card" hidden><h2>Originalbilder</h2><p id="assetStatus" class="muted"></p><input id="assetFile" type="file" accept=".json,application/json"><p class="tiny">Bildpaket einmalig auswählen. Bilder werden nur auf diesem Gerät gespeichert; Textaufgaben sind auch ohne Paket verfügbar.</p></div>
+<main id="dashboard"><section class="card"><div class="row"><h2>Dein heutiges Lernziel</h2><strong id="dailyText">0 %</strong></div><div class="bar" role="progressbar" id="dayBar" aria-valuemin="0" aria-valuemax="100"><span class="green" id="dailyFill" style="width:0%"></span></div><p class="muted">Jeden Tag bei 0 %. Wiederhole den Stoff, den du schon kennst, dann füllt sich der Balken schneller.</p><div class="bar" id="masterBar"></div><p class="muted" id="masterText"></p><div id="badges"></div><p class="tiny muted">🌱 erste Runde · 🏆 100 % an einem Tag · 🏅 drei 100-%-Tage · 👑 erneut 100 % nach mindestens sieben Tagen</p><button id="all" class="primary full">Gemischte Runde starten · 8 Aufgaben</button></section>
+<section class="card"><h2>Deine Lernmodule</h2><div id="moduleList"></div></section><section id="examFeedback" class="card" hidden><h2>Wie lief die Klassenarbeit?</h2><p class="muted">Freiwillig, nur auf diesem Gerät. Du kannst deine Angaben später bearbeiten.</p><select id="grade"><option value="">Note auswählen</option><option>1+</option><option>1</option><option>1-</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div id="extra"><p>Was war schwer oder hat im Trainer gefehlt?</p><textarea id="examNote"></textarea></div><button id="saveExam" class="full">Rückmeldung speichern</button><p id="examStatus" role="status"></p></section></main>
+<section id="game" class="card" hidden><div class="row"><strong id="roundLabel"></strong><button id="quit">Zur Übersicht</button></div><div class="bar"><span class="green" id="roundFill"></span></div><p class="muted" id="topic"></p><h2 id="prompt"></h2><div id="image"></div><div id="choices"></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div></section>
+<section id="end" class="card" hidden><h2>Runde geschafft! 🎉</h2><p id="endText"></p><button id="again" class="primary full">Weitere Runde</button><button id="home" class="full">Zur Lernübersicht</button></section>
+<footer>Gewi · Version 0.2.0 · Lernstoff S. 76–79, 86–87 und Heftnotiz. Lokaler Trainer, noch ohne Supabase.</footer>
+<script src="questions.js"></script><script src="engine.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search);
+const profile=query.get("p")||query.get("local")||"demo";
+const key="hbg5-26:gewi:klassenarbeit-01:v1:"+encodeURIComponent(profile);
+const back=new URL("../../",location.href);for(const k of ["p","local","demo"])if(query.has(k))back.searchParams.set(k,query.get(k));$("back").href=back.href;
+$("profile").textContent=profile==="demo"?"Testmodus · nur auf diesem Gerät":"Lernprofil "+profile+" · Gewi-Lernstand nur auf diesem Gerät";
+const E=GewiEngine;
+let state;try{state=JSON.parse(localStorage.getItem(key))||E.fresh();}catch(e){state=E.fresh();}
+if(state.version!==1)state=E.fresh();
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch(e){$("storageWarning").hidden=false;}};
+E.roll(state,E.day());save();
+let images={},allQuestions=questions.filter(q=>!q.img),mode=-1,queue=[],pos=0,correct=0,busy=false,timer=null;
+const imgName={1:"Weltkarte · S. 86 M1",2:"Brunnen · S. 87 M2",3:"Elbe bei Königstein · S. 76 M1",4:"Elbkarte · S. 76 M2",5:"Mäanderbildung · S. 77 M3",6:"Begradigter Fluss · S. 77 M4",7:"Natürliche Flusslandschaft · S. 78 M1",8:"Veränderte Flusslandschaft · S. 78 M2",9:"Hochwasser Ahrtal · S. 79 M3"};
+const sizes={4:[696,805],5:[1530,713],7:[609,877],8:[625,879]};
+// Masken in Pixelkoordinaten der unveränderten Originalausschnitte. Ortsmarkierungen beziehen sich auf die Original-Stadtpunkte.
+const labels={
+4:[["A",104,56,74,25],["B",174,86,94,23],["C",177,280,98,24],["D",471,426,76,23],["E",531,456,91,40]],
+5:[["A",553,164,124,32],["B",815,125,123,36],["B",490,273,123,34],["A",426,380,125,37],["C",1022,380,150,34],["D",1022,491,91,34]],
+7:[["A",246,440,40,40],["B",77,343,39,39],["B",544,325,41,41],["C",420,469,39,40],["C",205,581,40,40],["D",526,543,40,40],["D",95,675,40,40],["E",201,811,41,41]],
+8:[["A",224,544,40,40],["B",155,291,40,40],["B",546,335,41,41],["C",88,500,40,40],["D",106,636,41,41],["D",547,553,40,40],["E",243,810,40,40]]
+};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt!=null)a.textContent=txt;if(cls)a.className=cls;return a;};
+function btn(txt,fn,cls="choice"){const b=el("button",txt,cls);b.type="button";b.onclick=fn;return b;}
+function updateAvailability(){
+ allQuestions=questions.filter(q=>!q.img||images[q.img]);
+ $("assetPanel").hidden=Object.keys(images).length===9;
+ $("assetStatus").textContent=Object.keys(images).length+" von 9 Bildern verfügbar. "+(questions.length-allQuestions.length)+" Bildaufgaben warten auf das Paket.";
+ renderDashboard();
+}
+function renderDashboard(){E.roll(state,E.day());save();const pct=E.percent(state,allQuestions);$("dailyText").textContent=pct+" %";$("dailyFill").style.width=pct+"%";$("dayBar").setAttribute("aria-valuenow",pct);
+ const x=E.summary(state,allQuestions),n=allQuestions.length||1;$("masterBar").replaceChildren(...[["green",x.safe],["yellow",x.once],["gray",x.open]].map(([cls,v])=>{const s=el("span",null,cls);s.style.width=100*v/n+"%";return s;}));$("masterText").textContent=x.safe+" zweimal sicher · "+x.once+" einmal sicher · "+x.open+" offen";
+ $("badges").replaceChildren(...["🌱","🏆","🏅","👑"].map(b=>el("span",b,"badge"+(state.badges.includes(b)?"":" locked"))));
+ $("moduleList").replaceChildren(...modules.map((m,i)=>{const list=allQuestions.filter(q=>q.m===i),s=E.summary(state,list);const b=btn(m+" · "+s.safe+"/"+list.length+" sicher",()=>start(i),"module");b.disabled=!list.length;return b;}));
+}
+function view(which){$("dashboard").hidden=which!=="dashboard";$("game").hidden=which!=="game";$("end").hidden=which!=="end";if(which==="dashboard")renderDashboard();}
+function start(m){mode=m;E.roll(state,E.day());const pool=allQuestions.filter(q=>m<0||q.m===m);queue=E.select(state,pool,8);pos=0;correct=0;if(!queue.length)return;view("game");show();}
+function makeImage(q){$("image").replaceChildren();if(!q.img||!images[q.img])return;
+ const figure=el("div",null,"figure"),ns="http://www.w3.org/2000/svg";
+ if(labels[q.img]){
+ const [w,h]=sizes[q.img],svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("role","img");svg.setAttribute("aria-label",imgName[q.img]);
+ const im=document.createElementNS(ns,"image");im.setAttribute("href",images[q.img]);im.setAttribute("width",w);im.setAttribute("height",h);svg.append(im);
+ for(const [letter,x,y,bw,bh] of labels[q.img]){
+ const group=document.createElementNS(ns,"g");group.setAttribute("data-label",letter);
+ const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",bw);rect.setAttribute("height",bh);rect.setAttribute("rx",q.img>=7?bh/2:5);rect.setAttribute("fill",q.img>=7?"#a82b32":"#fff7e8");group.append(rect);
+ const text=document.createElementNS(ns,"text");text.setAttribute("x",x+bw/2);text.setAttribute("y",y+bh/2);text.setAttribute("dominant-baseline","central");text.setAttribute("text-anchor","middle");text.setAttribute("font-size",q.img===5?34:q.img===4?20:25);text.setAttribute("fill",q.img>=7?"white":"#172235");text.textContent=letter;group.append(text);
+ if(q.kind==="spot"){group.setAttribute("tabindex","0");group.setAttribute("role","button");group.setAttribute("aria-label","Markierung "+letter);group.addEventListener("click",()=>answer(letter===q.a,q));group.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();answer(letter===q.a,q);}});}
+ svg.append(group);}
+ figure.append(svg);
+ }else{const im=el("img");im.src=images[q.img];im.alt=imgName[q.img];figure.append(im);}
+ $("image").append(figure);if(q.m!==5)$("image").append(el("p",imgName[q.img],"tiny muted"));
+}
+function show(){if(pos>=queue.length){finish();return;}busy=false;const q=queue[pos];$("roundLabel").textContent="Aufgabe "+(pos+1)+" / "+queue.length;$("roundFill").style.width=100*pos/queue.length+"%";$("topic").textContent=modules[q.m];$("prompt").textContent=q.q;$("feedback").textContent="";$("feedback").className="feedback";$("choices").replaceChildren();makeImage(q);
+ if(q.kind==="open"){$("choices").append(el("p","Antworte zunächst laut oder auf Papier. Vergleiche danach deine Antwort mit der Musterlösung.","muted"));$("choices").append(btn("Musterlösung aufdecken",()=>{const area=$("choices");area.replaceChildren(el("p",q.a,"answer"),btn("Gewusst",()=>answer(true,q),"primary full"),btn("Noch unsicher",()=>answer(false,q),"full"));}));return;}
+ if(q.kind==="order"){let remaining=shuffle(q.a),chosen=[];const paint=()=>{$("choices").replaceChildren(el("div",chosen.length?chosen.join(" → "):"Tippe die Schritte in der richtigen Reihenfolge.","chosen"));remaining.forEach((v,i)=>$("choices").append(btn(v,()=>{chosen.push(v);remaining.splice(i,1);if(!remaining.length){$("choices").replaceChildren(el("div",chosen.join(" → "),"chosen"));answer(chosen.every((x,j)=>x===q.a[j]),q);}else paint();})));if(chosen.length)$("choices").append(btn("Neu sortieren",()=>{remaining=shuffle(q.a);chosen=[];paint();},"full"));};paint();return;}
+ if(q.kind==="spot")$("choices").append(el("p","Tippe im Bild oder auf den passenden Buchstaben.","muted"));
+ shuffle([q.a,...q.wrong]).forEach(v=>{const b=btn(v,()=>answer(v===q.a,q,b));$("choices").append(b);});
+}
+function answer(ok,q,button){if(busy)return;busy=true;if(ok)correct++;E.record(state,q.id,ok,allQuestions);save();$("choices").querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add("correct");});if(button&&!ok)button.classList.add("wrong");$("feedback").className="feedback "+(ok?"ok":"bad");$("feedback").textContent=(ok?"✓ Richtig! ":"Noch nicht. Richtig: "+(Array.isArray(q.a)?q.a.join(" → "):q.a)+". ")+q.why;timer=setTimeout(()=>{timer=null;pos++;show();},ok?2200:4000);}
+function finish(){E.complete(state);save();$("endText").textContent=correct+" von "+queue.length+" richtig bzw. selbst als gewusst bewertet. Tagesziel: "+E.percent(state,allQuestions)+" %." ;view("end");}
+function home(){if(timer){clearTimeout(timer);timer=null;}busy=true;view("dashboard");}
+$("all").onclick=()=>start(-1);$("again").onclick=()=>start(mode);$("quit").onclick=home;$("home").onclick=home;
+function validateImages(obj){const res={};for(let i=1;i<=9;i++){const value=obj[String(i)];if(typeof value==="string"&&/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(value))res[i]=value;}return res;}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open("hbg5-26-gewi-assets",1);req.onupgradeneeded=()=>req.result.createObjectStore("images");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function loadStored(){try{const db=await openDB();const v=await new Promise((resolve,reject)=>{const t=db.transaction("images","readonly").objectStore("images").get("v1");t.onsuccess=()=>resolve(t.result);t.onerror=()=>reject(t.error);});db.close();return validateImages(v||{});}catch{return {};}}
+async function storeImages(v){try{const db=await openDB();await new Promise((resolve,reject)=>{const t=db.transaction("images","readwrite");t.objectStore("images").put(v,"v1");t.oncomplete=resolve;t.onerror=()=>reject(t.error);});db.close();}catch{$("assetStatus").textContent+=" Bilder konnten nicht dauerhaft gespeichert werden.";}}
+$("assetFile").onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>15000000)throw Error();const v=validateImages(JSON.parse(await file.text()));if(Object.keys(v).length!==9)throw Error();images=v;await storeImages(v);updateAvailability();}catch{$("assetStatus").textContent="Bildpaket konnte nicht gelesen werden. Bitte die Gewi-Bildpaket-JSON auswählen.";}};
+async function initImages(){if(window.GEWI_IMAGES){images=validateImages(window.GEWI_IMAGES);}else{try{const resp=await fetch("assets.json");if(resp.ok)images=validateImages(await resp.json());}catch{}if(Object.keys(images).length!==9)images={...images,...await loadStored()};}updateAvailability();}
+const afterExam=()=>E.day()>"2026-12-09";
+if(afterExam()){$("examFeedback").hidden=false;try{const prev=JSON.parse(localStorage.getItem(key+":exam"));if(prev){$("grade").value=prev.grade;$("examNote").value=prev.note;}}catch{}const toggle=()=>$("extra").hidden=$("grade").value==="1+";$("grade").onchange=toggle;toggle();$("saveExam").onclick=()=>{try{localStorage.setItem(key+":exam",JSON.stringify({grade:$("grade").value,note:$("examNote").value,exam:"2026-12-09",version:"0.2.0",recordedAt:new Date().toISOString()}));$("examStatus").textContent="Gespeichert.";}catch{$("examStatus").textContent="Speichern nicht möglich.";} };}
+window.addEventListener("pageshow",()=>{E.roll(state,E.day());if(!$("dashboard").hidden)renderDashboard();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){E.roll(state,E.day());if(!$("dashboard").hidden)renderDashboard();}});
+renderDashboard();initImages();
+</script></body></html>
