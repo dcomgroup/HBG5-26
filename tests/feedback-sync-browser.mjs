@@ -30,7 +30,7 @@ const browser=await chromium.launch({headless:true});
 const A=await browser.newContext(),B=await browser.newContext();
 const a=await A.newPage(),b=await B.newPage();
 const url=path=>host+"/HBG5-26/"+path+"?p="+encodeURIComponent(slug);
-const errors=[];for(const p of [a,b])p.on("pageerror",e=>errors.push(e.message));
+const errors=[];for(const p of [a,b])p.on("pageerror",e=>errors.push(new URL(p.url()).pathname+": "+e.stack));
 const wait=async(p,id)=>p.waitForFunction(id=>document.querySelector(id)?.textContent.includes("Cloud synchronisiert"),id,{timeout:30000});
 const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 async function report(p,path,task=true,graded=false,previous=false){
@@ -97,6 +97,7 @@ try{
  assert.equal(await b.evaluate(k=>JSON.parse(localStorage.getItem(k)).items.quelle.streak,geKey),1);
  await a.locator("#all").click();const id=await gewiAnswer(a);
  await report(a,ge,true,true);
+ await a.waitForFunction(()=>pos>0);await report(a,ge,true,true,true);
  await wait(a,"#profile");await b.reload();await wait(b,"#profile");
  assert.equal(await b.evaluate(({k,id})=>JSON.parse(localStorage.getItem(k)).items[id].streak,{k:geKey,id}),await a.evaluate(({k,id})=>JSON.parse(localStorage.getItem(k)).items[id].streak,{k:geKey,id}));
  console.log("SYNC_OK Gewi local migration and separate browser contexts");
@@ -118,6 +119,28 @@ try{
   await a.goto(url(path));if(start)await a.locator(start).first().click({timeout:30000});
   await a.locator(ready).first().waitFor({state:"visible",timeout:30000});
   await report(a,path);
+  let previous=false;
+  if(path==="mathe/test-01/index.html"){await a.locator(".option").first().click();await a.locator("#next").click()}
+  else if(path==="mathe/test-01/schnellcheck.html")await a.locator("[data-answer]").first().click();
+  else if(path==="deutsch/test-01/index.html"){
+   if(await a.locator(".option").count())await a.locator(".option").first().click();else await a.locator("#typed").fill("Testantwort");
+   await a.locator("#action").click();
+  }else if(path.startsWith("biologie/")){
+   await a.locator("#typed").fill("Testantwort");
+   await a.getByRole("button",{name:"Lösung zeigen",exact:true}).click();
+   await a.getByRole("button",{name:"Gut",exact:true}).click();previous=true;
+  }else if(path==="latein/klassenarbeit-01/index.html"){
+   if(await a.locator("#reveal").count()){
+    await a.locator("#reveal").click();await a.locator("#yes").click();await a.locator("#yes").waitFor({state:"detached"});previous=true;
+   }else{await a.locator(".option").first().click();await a.locator("#check").click()}
+  }else if(path.startsWith("latein/test-")){
+   await a.locator("#reveal").click();await a.locator("#yes").click();await a.locator("#reveal").waitFor({state:"visible"});previous=true;
+  }else if(path==="englisch/test-01/index.html"){
+   await a.locator("#reveal").click();await a.locator("#known").click();
+  }else if(path==="englisch/test-02/index.html"||path==="englisch/test-03/index.html"){
+   await a.getByRole("button",{name:"Lösung aufdecken",exact:true}).click();await a.getByRole("button",{name:"Gewusst",exact:true}).click();await a.getByRole("button",{name:"Lösung aufdecken",exact:true}).waitFor({state:"visible"});previous=true;
+  }else if(path==="englisch/klassenarbeit-01/index.html")await a.locator(".choices button").first().click();
+  await report(a,path,true,true,previous);
  }
  for(const path of ["index.html","englisch/index.html","physik/klassenarbeit-01/index.html"]){await a.goto(url(path));await report(a,path,false);}
  assert.deepEqual(errors,[],"Browser JavaScript errors");
