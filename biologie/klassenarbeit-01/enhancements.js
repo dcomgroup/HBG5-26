@@ -36,7 +36,7 @@
    }
   }
   const id=queue.shift();active=cards.find(c=>c.id===id);
-  $('pic').src=active.q;$('label').textContent='';$('details').textContent='';
+  window.HBG_FEEDBACK.task({id:active.id,prompt:'Abgebildete Struktur erkennen',image:active.q,expected:active.label,solutionImage:active.a});$('pic').src=active.q;$('label').textContent='';$('details').textContent='';
   $('answer').style.display='none';$('guess').style.display='block';$('typed').value='';
   $('stats').textContent='Zusatzrunde · '+(queue.length+1)+' Karten in dieser Runde · '+current;
  };

@@ -1,0 +1,33 @@
+name: Feedback and cloud V1 checks
+on:
+  push:
+    branches: [feature/feedback-sync-20261208]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/feedback-sync-v1.test.mjs
+  browser-acceptance:
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: hbg-playwright-1.56.1-ubuntu24
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/feedback-sync-browser.mjs

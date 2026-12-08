@@ -1,3 +1,6 @@
+## v1.3.0 (2026-12-08)
+- Zentraler aufgabenbezogener Bugtracker mit optionalem Kommentar und Antwortkontext; bestehende Lernspeicherung unverändert.
+
 
 ## v1.2.0 (2026-12-03)
 - Täglicher Lernfortschritt mit schnellerem Balkenaufbau bei sicher erinnerten Wiederholungskarten; langfristige Lernstände bleiben erhalten.

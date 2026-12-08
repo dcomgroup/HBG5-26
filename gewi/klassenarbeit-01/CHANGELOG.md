@@ -1,3 +1,6 @@
+## v0.3.0 (2026-12-08)
+- Zentraler aufgabenbezogener Bugtracker; URL-Profil-Supabase-Sync mit lokaler Altstandssicherung und Offline-Outbox (Entwicklungsbranch, Abnahme ausstehend).
+
 # Changelog
 
 ## v0.2.1 (2026-12-07)
