@@ -15,7 +15,7 @@ function create({appId,key,initial,baseline,rebuild,onState,onStatus,storage=glo
  const credential=global.HBG_CLOUD_TRANSPORT?.credentials(global.location.search);
  if(!credential&&!injected)return null;
  const journalKey=key+":cloud-v1",backupKey=key+":pre-cloud-v1";
- let journal=[],running=null,enabled=true,dirty=false,revision=0;
+ let journal=[],running=null,enabled=true,dirty=false;
  const status=t=>onStatus?.(t);
  const client=injected||global.HBG_CLOUD_TRANSPORT.createClient(credential);
  const load=()=>{const raw=storage.getItem(journalKey);if(raw===null)return null;const value=JSON.parse(raw);if(value.version!==1||!Array.isArray(value.events))throw Error("Invalid journal");return value.events};
@@ -39,16 +39,19 @@ function create({appId,key,initial,baseline,rebuild,onState,onStatus,storage=glo
   running=(async()=>{
    try{
     status("Cloud wird synchronisiert …");
-    let rows=await client.read(appId);
+    let rows=await (client.readAll?client.readAll(appId):client.read(appId));
+    if(!enabled)return false;
     if(!Array.isArray(rows)||rows.length>=10000)throw Error("Incomplete cloud history");
     const remote=rows.map(r=>({id:r.event_id,appId,cardId:r.card_id,data:r.event_data,at:r.occurred_at,pending:false})).map(e=>({...e,at:new Date(e.at).toISOString()}));
     let events=union(local(),remote);
     persist(events);publish();
     for(const e of events.filter(e=>e.pending)){
      if(await client.append(e)!==true)throw Error("Append not confirmed");
+     if(!enabled)return false;
      persist(union(local(),[{...e,pending:false}]));
     }
-    rows=await client.read(appId);
+    rows=await (client.readAll?client.readAll(appId):client.read(appId));
+    if(!enabled)return false;
     if(!Array.isArray(rows)||rows.length>=10000)throw Error("Incomplete cloud history");
     events=union(local(),rows.map(r=>({id:r.event_id,appId,cardId:r.card_id,data:r.event_data,at:new Date(r.occurred_at).toISOString(),pending:false})));
     persist(events);publish();
@@ -60,7 +63,7 @@ function create({appId,key,initial,baseline,rebuild,onState,onStatus,storage=glo
  }
  function record(cardId,data,at){
   if(!enabled)return false;
-  try{persist(union(local(),[make(cardId,data,at)]));revision++;status("Lokal gesichert · Synchronisierung ausstehend");void sync();return true}
+  try{persist(union(local(),[make(cardId,data,at)]));status("Lokal gesichert · Synchronisierung ausstehend");void sync();return true}
   catch{enabled=false;status("Cloud gestoppt: Zwischenspeicherung nicht möglich. Lokalen Lernstand sichern.");return false}
  }
  function start(){
