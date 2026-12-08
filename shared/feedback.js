@@ -1,6 +1,9 @@
 (()=>{"use strict";
 if(window.HBG_FEEDBACK)return;
 let current=null, previous=null;
+const profile=new URLSearchParams(location.search).get("p");
+const cleanText=s=>{let out=s.replace(/([?&]p=)[^&#\s]+/gi,"$1[entfernt]").replace(/#sync=[^&\s]+/gi,"#sync=[entfernt]");if(profile&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(profile))out=out.split(profile).join("[Profil entfernt]");return out;};
+function clean(value){if(typeof value==="string")return cleanText(value).slice(0,4000);if(Array.isArray(value))return value.map(clean);if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,clean(v)]));return value;}
 window.HBG_FEEDBACK={task(data){previous=current?.assessment!=null?current:previous;current=JSON.parse(JSON.stringify(data));},answer(answer,assessment){if(current)current={...current,answer,assessment,answeredAt:new Date().toISOString()};}};
 
 function mount(){
@@ -15,7 +18,7 @@ body{padding-bottom:76px !important}
 #hbg-feedback-panel button.primary{background:#244fba;color:white;border-color:#244fba}
 #hbg-feedback-panel .small{font-size:12px;color:#586478}
 `;document.head.append(css);
-const btn=document.createElement("button");btn.id="hbg-feedback-button";btn.textContent="🐞 Fehler melden";document.body.append(btn);
+const btn=document.createElement("button");btn.id="hbg-feedback-button";btn.type="button";btn.textContent="🐞 Fehler melden";document.body.append(btn);
 btn.onclick=()=>{
  let context=current?JSON.parse(JSON.stringify(current)):null;
  const prior=previous?JSON.parse(JSON.stringify(previous)):null;
@@ -27,13 +30,13 @@ btn.onclick=()=>{
  overlay.querySelector("#hbg-feedback-close").onclick=()=>overlay.remove();
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
  overlay.querySelector("#hbg-feedback-send").onclick=async()=>{
-  const description=area.value.trim()||"Fehler bei einer Aufgabe",status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
+  const description=cleanText(area.value.trim())||(context?"Fehler bei einer Aufgabe":"Allgemeine Fehlermeldung"),status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
   const version=document.querySelector('meta[name="app-version"]')?.content||"nicht angegeben";
   send.disabled=true;status.textContent="Meldung wird gesendet …";
   try{
    const response=await fetch("https://velspjtxenbvvwgptahh.supabase.co/rest/v1/hbg_feedback_reports",{
     method:"POST",headers:{"apikey":"sb_publishable_PupDfjNg0FdAGU6yJsxeBg_kGYhgMAS","Content-Type":"application/json","Prefer":"return=minimal"},
-    body:JSON.stringify({description,page_path:location.pathname,app_version:version,task_context:context?{...context,reportedAt:new Date().toISOString()}:null})
+    body:JSON.stringify({description,page_path:location.pathname,app_version:version,task_context:context?{...clean(context),reportedAt:new Date().toISOString()}:null})
    });
    if(!response.ok)throw Error("HTTP "+response.status);
    status.textContent="Danke, die Fehlermeldung wurde gespeichert.";
