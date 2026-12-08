@@ -1,0 +1,23 @@
+name: Feedback and cloud V1 checks
+on:
+  push:
+    branches: [feature/feedback-sync-20261208]
+    paths:
+      - 'shared/**'
+      - 'deutsch/**'
+      - 'gewi/**'
+      - 'tests/**'
+      - '.github/workflows/feedback-sync-v1-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/feedback-sync-v1.test.mjs
