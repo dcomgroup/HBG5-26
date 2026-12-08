@@ -33,10 +33,7 @@ function create({appId,key,initial,baseline,rebuild,onState,onStatus,storage=glo
   }else journal=existing;
   publish();
  }catch{enabled=false;status("Cloud nicht aktiv: Lokaler Lernstand konnte nicht sicher übernommen werden.");return null}
- async function sync(){
-  if(!enabled)return false;
-  if(running){dirty=true;return running}
-  running=(async()=>{
+ async function cycle(){
    try{
     status("Cloud wird synchronisiert …");
     let rows=await (client.readAll?client.readAll(appId):client.read(appId));
@@ -58,8 +55,16 @@ function create({appId,key,initial,baseline,rebuild,onState,onStatus,storage=glo
     status(events.some(e=>e.pending)?"Lokal gesichert · Synchronisierung ausstehend":"Cloud synchronisiert");
     return true;
    }catch{status("Lokal gesichert · Cloud derzeit nicht erreichbar, erneuter Versuch bei Verbindung");return false}
-  })();
-  try{return await running}finally{running=null;if(dirty){dirty=false;void sync()}}
+ }
+ function sync(){
+  if(!enabled)return Promise.resolve(false);
+  if(running){dirty=true;return running}
+  running=(async()=>{
+   let ok;
+   do{dirty=false;ok=await cycle()}while(dirty&&enabled);
+   return ok;
+  })().finally(()=>{running=null});
+  return running;
  }
  function record(cardId,data,at){
   if(!enabled)return false;
