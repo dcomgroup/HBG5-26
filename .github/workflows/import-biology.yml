@@ -1,8 +1,5 @@
 name: Import biology learning app
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/import-biology.yml', '.github/scripts/migrate_sinnesorgane.py', 'biologie/klassenarbeit-01/enhancements.js']
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Protect maintained learning app
+        run: |
+          if grep -q 'shared/feedback.js' biologie/klassenarbeit-01/index.html; then
+            echo 'The maintained app already includes the central bug tracker. Import into a separate staging directory and review changes instead.'
+            exit 1
+          fi
       - name: Fetch original app and migrate
         run: |
           curl -fL --retry 3 -o /tmp/sinnesorgane.zip https://raw.githubusercontent.com/dcomgroup/sinnesorgane-quiz/main/sinnesorgane_quiz_kompakt.zip
