@@ -11,8 +11,8 @@ if(document.getElementById("hbg-feedback-button"))return;
 const css=document.createElement("style");css.textContent=`
 body{padding-bottom:76px !important}
 #hbg-feedback-button{position:fixed;right:16px;bottom:16px;z-index:2147483000;border:0;border-radius:30px;background:#244fba;color:white;padding:12px 17px;font:600 14px system-ui;box-shadow:0 3px 15px #0003;cursor:pointer}
-#hbg-feedback-overlay{position:fixed;inset:0;background:#0008;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px}
-#hbg-feedback-panel{width:min(100%,440px);background:white;color:#172235;padding:22px;border-radius:16px;font:16px system-ui;box-shadow:0 8px 40px #0003}
+#hbg-feedback-overlay{position:fixed;inset:0;background:#0008;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto}
+#hbg-feedback-panel{width:min(100%,440px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:white;color:#172235;padding:22px;border-radius:16px;font:16px system-ui;box-shadow:0 8px 40px #0003}
 #hbg-feedback-panel textarea{display:block;width:100%;min-height:110px;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #abb7ca;border-radius:9px;margin:12px 0}
 #hbg-feedback-panel button{font:inherit;border:1px solid #bbc4d3;border-radius:9px;padding:10px;cursor:pointer;background:white;color:#172235}
 #hbg-feedback-panel button.primary{background:#244fba;color:white;border-color:#244fba}
@@ -37,7 +37,7 @@ btn.onclick=()=>{
   send.disabled=true;status.textContent="Meldung wird gesendet …";
   try{
    const response=await fetch("https://velspjtxenbvvwgptahh.supabase.co/rest/v1/hbg_feedback_reports",{
-    method:"POST",headers:{"apikey":"sb_publishable_PupDfjNg0FdAGU6yJsxeBg_kGYhgMAS","Content-Type":"application/json","Prefer":"return=minimal"},
+    method:"POST",referrerPolicy:"no-referrer",headers:{"apikey":"sb_publishable_PupDfjNg0FdAGU6yJsxeBg_kGYhgMAS","Content-Type":"application/json","Prefer":"return=minimal"},
     body:JSON.stringify({description,page_path:location.pathname,app_version:version,task_context:context?{...clean(context),reportedAt:new Date().toISOString()}:null})
    });
    if(!response.ok)throw Error("HTTP "+response.status);
