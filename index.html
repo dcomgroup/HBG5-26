@@ -174,7 +174,7 @@ function orderExams(){
    return latest(b)-latest(a);
   }
   return 0;
- }).forEach(section=>document.body.insertBefore(section,document.querySelector('script')));
+ }).forEach(section=>document.body.insertBefore(section,document.querySelector('body > script')));
  const upcoming=[...document.querySelectorAll('.exam')].filter(c=>dateValue(c)>=today).sort(compare);
  const pending=[...document.querySelectorAll('.resource[data-upcoming="1"]')];
  const list=document.getElementById('upcoming-list');
