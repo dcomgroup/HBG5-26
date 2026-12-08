@@ -8,7 +8,7 @@ import {randomUUID} from "node:crypto";
 const root=process.cwd(),host="http://127.0.0.1:8765";
 const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".json":"application/json",".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".css":"text/css"};
 const server=createServer((req,res)=>{
- let path=resolve(root,"."+decodeURIComponent(new URL(req.url,host).pathname));
+ let path=resolve(root,"."+decodeURIComponent(new URL(req.url,host).pathname.replace(/^\/HBG5-26(?=\/|$)/,"")));
  if(!path.startsWith(root+sep)&&path!==root){res.writeHead(403).end();return}
  try{
   if(fs.statSync(path).isDirectory())path=resolve(path,"index.html");
@@ -29,7 +29,7 @@ async function rpc(name,body){
 const browser=await chromium.launch({headless:true});
 const A=await browser.newContext(),B=await browser.newContext();
 const a=await A.newPage(),b=await B.newPage();
-const url=path=>host+"/"+path+"?p="+encodeURIComponent(slug);
+const url=path=>host+"/HBG5-26/"+path+"?p="+encodeURIComponent(slug);
 const errors=[];for(const p of [a,b])p.on("pageerror",e=>errors.push(e.message));
 const wait=async(p,id)=>p.waitForFunction(id=>document.querySelector(id)?.textContent.includes("Cloud synchronisiert"),id,{timeout:30000});
 const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -43,7 +43,7 @@ async function report(p,path,task=true,graded=false,previous=false){
  const payload=(await request).postDataJSON(),resp=await response;
  assert.ok(resp.ok(),"Feedback API "+path+" HTTP "+resp.status());
  await p.waitForFunction(()=>document.querySelector("#hbg-feedback-status")?.textContent.includes("gespeichert"));
- assert.equal(payload.page_path,"/"+path);
+ assert.equal(payload.page_path,"/HBG5-26/"+path);
  assert.ok(payload.app_version);
  assert.ok(!JSON.stringify(payload).includes(slug),"Profile leaked into bug report");
  if(task){assert.ok(payload.task_context?.prompt,path+" missing question");assert.ok(payload.task_context.expected!==undefined,path+" missing solution");if(graded)assert.equal(typeof payload.task_context.assessment,"boolean",path+" missing grade");}
@@ -53,7 +53,7 @@ async function report(p,path,task=true,graded=false,previous=false){
 async function germanAnswer(p){
  const q=await p.evaluate(()=>{const q=round[pos];return {t:q.t,a:q.a,c:q.c}});
  if(q.t==="type")await p.locator("#answer").fill(q.a);
- else if(q.t==="choice"||q.t==="seq"){for(const v of (q.t==="choice"?[q.a]:q.a))await p.locator("#opts").getByRole("button",{name:v,exact:true}).first().click();}
+ else if(q.t==="choice"||q.t==="seq"){for(const v of (q.t==="choice"?[q.a]:q.a))await p.locator("#opts").getByRole("button",{name:v,exact:true}).filter({visible:true}).and(p.locator("button:enabled")).first().click();}
  else if(q.t==="mark"){for(const i of q.a)await p.locator("#opts button").nth(i).click()}
  else {for(const [i,v] of Object.entries(q.a)){await p.locator("#opts button").nth(Number(i)).click();await p.locator("#f"+i).fill(v)}}
  await p.locator("#check").click();
@@ -72,7 +72,7 @@ try{
  await rpc("hbg_reserve_profile",{});
  const de="deutsch/klassenarbeit-01/index.html",ge="gewi/klassenarbeit-01/index.html";
  const deKey="hbg5-26:deutsch:klassenarbeit-01:"+slug,geKey="hbg5-26:gewi:klassenarbeit-01:v1:"+slug;
- await a.goto(host+"/");
+ await a.goto(host+"/HBG5-26/");
  await a.evaluate(({deKey,geKey,day})=>{
   const at=Date.now()-86400000;
   localStorage.setItem(deKey,JSON.stringify({stats:{Genus:{level:1,at,last:0}},days:{[day]:1},badges:["🌱 Erstes Training"]}));
