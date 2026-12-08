@@ -10,21 +10,25 @@ const css=document.createElement("style");css.textContent=`
 #hbg-feedback-panel .small{font-size:12px;color:#586478}
 `;document.head.append(css);
 const btn=document.createElement("button");btn.id="hbg-feedback-button";btn.textContent="🐞 Fehler melden";document.body.append(btn);
+let current=null, previous=null;
+window.HBG_FEEDBACK={task(data){previous=current?.assessment!=null?current:previous;current=JSON.parse(JSON.stringify(data));},answer(answer,assessment){if(current)current={...current,answer,assessment,answeredAt:new Date().toISOString()};}};
 btn.onclick=()=>{
+ let context=current?JSON.parse(JSON.stringify(current)):null;
  const overlay=document.createElement("div");overlay.id="hbg-feedback-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
- overlay.innerHTML='<div id="hbg-feedback-panel"><h2>Fehler melden</h2><p>Was funktioniert nicht?</p><textarea id="hbg-feedback-text" maxlength="4000" placeholder="Beschreibe kurz, was passiert ist."></textarea><p class="small">Die App-Seite und Version werden mitgesendet. Bitte keine Namen oder persönlichen Daten eintragen.</p><button class="primary" id="hbg-feedback-send">Fehler melden</button> <button id="hbg-feedback-close">Abbrechen</button><p class="small" id="hbg-feedback-status">Die Meldung wird direkt übermittelt. Kein Konto erforderlich.</p></div>';
- document.body.append(overlay);const area=overlay.querySelector("textarea");area.focus();
+ overlay.innerHTML='<div id="hbg-feedback-panel"><h2>Fehler melden</h2><p>Was funktioniert nicht? (optional)</p><textarea id="hbg-feedback-text" maxlength="4000" placeholder="Beschreibe kurz, was passiert ist."></textarea><p class="small">Die App-Seite, Version und verfügbare Aufgabendaten werden mitgesendet. Bitte keine Namen oder persönlichen Daten eintragen.</p><button class="primary" id="hbg-feedback-send">Fehler melden</button> <button id="hbg-feedback-close">Abbrechen</button><p class="small" id="hbg-feedback-status">Die Meldung wird direkt übermittelt. Kein Konto erforderlich.</p></div>';
+ document.body.append(overlay);
+ if(previous&&previous!==current){const last=document.createElement("button");last.textContent="Vorherige Aufgabe melden";last.type="button";last.onclick=()=>{context=JSON.parse(JSON.stringify(previous));last.textContent="Vorherige Aufgabe ausgewählt";};overlay.querySelector("#hbg-feedback-panel").prepend(last);}
+ const area=overlay.querySelector("textarea");area.focus();
  overlay.querySelector("#hbg-feedback-close").onclick=()=>overlay.remove();
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
  overlay.querySelector("#hbg-feedback-send").onclick=async()=>{
-  const description=area.value.trim(),status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
-  if(description.length<8){status.textContent="Bitte beschreibe den Fehler mit mindestens 8 Zeichen.";return}
+  const description=area.value.trim()||"Fehler bei einer Aufgabe",status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
   const version=document.querySelector('meta[name="app-version"]')?.content||"nicht angegeben";
   send.disabled=true;status.textContent="Meldung wird gesendet …";
   try{
    const response=await fetch("https://velspjtxenbvvwgptahh.supabase.co/rest/v1/hbg_feedback_reports",{
     method:"POST",headers:{"apikey":"sb_publishable_PupDfjNg0FdAGU6yJsxeBg_kGYhgMAS","Content-Type":"application/json","Prefer":"return=minimal"},
-    body:JSON.stringify({description,page_path:location.pathname,app_version:version})
+    body:JSON.stringify({description,page_path:location.pathname,app_version:version,task_context:context?{...context,reportedAt:new Date().toISOString()}:null})
    });
    if(!response.ok)throw Error("HTTP "+response.status);
    status.textContent="Danke, die Fehlermeldung wurde gespeichert.";
