@@ -1,6 +1,3 @@
-## v1.2.0 (2026-12-08)
-- Zentraler aufgabenbezogener Bugtracker mit optionalem Kommentar und Antwortkontext; bestehende Lernspeicherung unverändert.
-
 # Änderungen
 
 ## v1.1.0 (2026-11-14)
