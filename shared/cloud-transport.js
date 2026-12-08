@@ -16,9 +16,9 @@
   function createClient(credential, fetcher) {
     if (!credential || !SLUG.test(credential.slug)) throw Error("Cloud profile not activated");
     const request = fetcher || global.fetch.bind(global);
-    async function rpc(name, payload) {
+    async function rpc(name, payload, query = "") {
       if (!["hbg_read_events", "hbg_append_event"].includes(name)) throw Error("RPC not allowed");
-      const response = await request(API + name, {
+      const response = await request(API + name + query, {
         method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ p_slug: credential.slug, ...payload }),
         cache: "no-store"
@@ -28,6 +28,16 @@
     }
     return Object.freeze({
       async read(appId) { const rows=await rpc("hbg_read_events", { p_app_id: appId }); const daily=global.HBG_DAILY_MOTIVATION; if(daily&&Array.isArray(rows))for(const row of rows){const state=row.event_data?.state,snapshot=state?._hbgDaily||row.event_data?._hbgDaily;if(snapshot)daily.merge(appId,credential.slug,snapshot)} return rows; },
+      async readAll(appId) {
+        const all=[];
+        for(let offset=0;offset<10000;offset+=500){
+          const rows=await rpc("hbg_read_events",{p_app_id:appId},"?limit=500&offset="+offset+"&order=occurred_at.asc,event_id.asc");
+          if(!Array.isArray(rows))throw Error("Invalid cloud history");
+          all.push(...rows);
+          if(rows.length<500)return all;
+        }
+        throw Error("Cloud history exceeds V1 read limit");
+      },
       append(event) {
         if (!event || !/^[0-9a-f-]{36}$/i.test(event.id || "")) throw Error("Invalid event id");
         return rpc("hbg_append_event", {
