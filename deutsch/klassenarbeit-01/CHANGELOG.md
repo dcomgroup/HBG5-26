@@ -1,3 +1,6 @@
+## v1.3.0 (2026-12-08)
+- Zentraler aufgabenbezogener Bugtracker; URL-Profil-Supabase-Sync mit lokaler Altstandssicherung und Offline-Outbox (Entwicklungsbranch, Abnahme ausstehend).
+
 # v1.2.1 (2026-12-08)
 Antwortprüfung toleriert korrekte Pluralformen mit Artikel, alternative Briefanordnung und Leerzeichen; unvollständige Antworten werden nicht gewertet. Lösung bei Fehlern anzeigen. 236 Aufgaben strukturell geprüft. Speicher und Supabase unverändert.
 
