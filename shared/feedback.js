@@ -1,6 +1,12 @@
 (()=>{"use strict";
+if(window.HBG_FEEDBACK)return;
+let current=null, previous=null;
+window.HBG_FEEDBACK={task(data){previous=current?.assessment!=null?current:previous;current=JSON.parse(JSON.stringify(data));},answer(answer,assessment){if(current)current={...current,answer,assessment,answeredAt:new Date().toISOString()};}};
+
+function mount(){
 if(document.getElementById("hbg-feedback-button"))return;
 const css=document.createElement("style");css.textContent=`
+body{padding-bottom:76px !important}
 #hbg-feedback-button{position:fixed;right:16px;bottom:16px;z-index:2147483000;border:0;border-radius:30px;background:#244fba;color:white;padding:12px 17px;font:600 14px system-ui;box-shadow:0 3px 15px #0003;cursor:pointer}
 #hbg-feedback-overlay{position:fixed;inset:0;background:#0008;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px}
 #hbg-feedback-panel{width:min(100%,440px);background:white;color:#172235;padding:22px;border-radius:16px;font:16px system-ui;box-shadow:0 8px 40px #0003}
@@ -10,14 +16,13 @@ const css=document.createElement("style");css.textContent=`
 #hbg-feedback-panel .small{font-size:12px;color:#586478}
 `;document.head.append(css);
 const btn=document.createElement("button");btn.id="hbg-feedback-button";btn.textContent="🐞 Fehler melden";document.body.append(btn);
-let current=null, previous=null;
-window.HBG_FEEDBACK={task(data){previous=current?.assessment!=null?current:previous;current=JSON.parse(JSON.stringify(data));},answer(answer,assessment){if(current)current={...current,answer,assessment,answeredAt:new Date().toISOString()};}};
 btn.onclick=()=>{
  let context=current?JSON.parse(JSON.stringify(current)):null;
+ const prior=previous?JSON.parse(JSON.stringify(previous)):null;
  const overlay=document.createElement("div");overlay.id="hbg-feedback-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
  overlay.innerHTML='<div id="hbg-feedback-panel"><h2>Fehler melden</h2><p>Was funktioniert nicht? (optional)</p><textarea id="hbg-feedback-text" maxlength="4000" placeholder="Beschreibe kurz, was passiert ist."></textarea><p class="small">Die App-Seite, Version und verfügbare Aufgabendaten werden mitgesendet. Bitte keine Namen oder persönlichen Daten eintragen.</p><button class="primary" id="hbg-feedback-send">Fehler melden</button> <button id="hbg-feedback-close">Abbrechen</button><p class="small" id="hbg-feedback-status">Die Meldung wird direkt übermittelt. Kein Konto erforderlich.</p></div>';
  document.body.append(overlay);
- if(previous&&previous!==current){const last=document.createElement("button");last.textContent="Vorherige Aufgabe melden";last.type="button";last.onclick=()=>{context=JSON.parse(JSON.stringify(previous));last.textContent="Vorherige Aufgabe ausgewählt";};overlay.querySelector("#hbg-feedback-panel").prepend(last);}
+ if(prior){const last=document.createElement("button");last.textContent="Vorherige Aufgabe melden";last.type="button";last.onclick=()=>{context=prior;last.textContent="Vorherige Aufgabe ausgewählt";};overlay.querySelector("#hbg-feedback-panel").prepend(last);}
  const area=overlay.querySelector("textarea");area.focus();
  overlay.querySelector("#hbg-feedback-close").onclick=()=>overlay.remove();
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
@@ -36,4 +41,6 @@ btn.onclick=()=>{
   }catch(error){status.textContent="Senden fehlgeschlagen. Bitte später erneut versuchen.";send.disabled=false}
  }
 };
+}
+if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount,{once:true});
 })();
