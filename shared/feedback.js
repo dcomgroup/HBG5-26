@@ -25,12 +25,14 @@ btn.onclick=()=>{
  const overlay=document.createElement("div");overlay.id="hbg-feedback-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
  overlay.innerHTML='<div id="hbg-feedback-panel"><h2>Fehler melden</h2><p>Was funktioniert nicht? (optional)</p><textarea id="hbg-feedback-text" maxlength="4000" placeholder="Beschreibe kurz, was passiert ist."></textarea><p class="small">Die App-Seite, Version und verfügbare Aufgabendaten werden mitgesendet. Bitte keine Namen oder persönlichen Daten eintragen.</p><button class="primary" id="hbg-feedback-send">Fehler melden</button> <button id="hbg-feedback-close">Abbrechen</button><p class="small" id="hbg-feedback-status">Die Meldung wird direkt übermittelt. Kein Konto erforderlich.</p></div>';
  document.body.append(overlay);
- if(prior){const last=document.createElement("button");last.textContent="Vorherige Aufgabe melden";last.type="button";last.onclick=()=>{context=prior;last.textContent="Vorherige Aufgabe ausgewählt";};overlay.querySelector("#hbg-feedback-panel").prepend(last);}
+ const panel=overlay.querySelector("#hbg-feedback-panel"),preview=document.createElement("p");preview.className="small";preview.setAttribute("aria-live","polite");const showContext=()=>{preview.textContent=context?"Aufgabe: "+String(context.prompt||context.id||"Aktuelle Aufgabe"):"Allgemeine Meldung ohne Aufgabendaten"};showContext();panel.insertBefore(preview,panel.querySelector("textarea"));
+ if(prior){const last=document.createElement("button");last.textContent="Vorherige Aufgabe melden";last.type="button";last.onclick=()=>{context=prior;showContext();last.textContent="Vorherige Aufgabe ausgewählt";};panel.insertBefore(last,preview);}
+ if(context){const general=document.createElement("button");general.textContent="Allgemeinen Fehler melden";general.type="button";general.onclick=()=>{context=null;showContext();};panel.insertBefore(general,preview);}
  const area=overlay.querySelector("textarea");area.focus();
  overlay.querySelector("#hbg-feedback-close").onclick=()=>overlay.remove();
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
  overlay.querySelector("#hbg-feedback-send").onclick=async()=>{
-  const description=cleanText(area.value.trim())||(context?"Fehler bei einer Aufgabe":"Allgemeine Fehlermeldung"),status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
+  const comment=cleanText(area.value.trim()).slice(0,4000),description=comment.length>=8?comment:((context?"Fehler bei einer Aufgabe":"Allgemeine Fehlermeldung")+(comment?": "+comment:"")),status=overlay.querySelector("#hbg-feedback-status"),send=overlay.querySelector("#hbg-feedback-send");
   const version=document.querySelector('meta[name="app-version"]')?.content||"nicht angegeben";
   send.disabled=true;status.textContent="Meldung wird gesendet …";
   try{
