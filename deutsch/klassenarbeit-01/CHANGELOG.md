@@ -1,3 +1,6 @@
+# v1.2.1 (2026-12-08)
+Antwortprüfung toleriert korrekte Pluralformen mit Artikel, alternative Briefanordnung und Leerzeichen; unvollständige Antworten werden nicht gewertet. Lösung bei Fehlern anzeigen. 236 Aufgaben strukturell geprüft. Speicher und Supabase unverändert.
+
 
 ## v1.2.0 (2026-12-03)
 - Täglicher Lernfortschritt mit schnellerem Balkenaufbau bei sicher erinnerten Wiederholungskarten; langfristige Lernstände bleiben erhalten.
