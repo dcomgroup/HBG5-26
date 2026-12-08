@@ -1,3 +1,6 @@
+## v0.2.0 (2026-12-08)
+- Allgemeine Fehler melden-Funktion auf der Platzhalterseite; noch keine Lernaufgaben.
+
 # Changelog
 
 ## v0.1.0 (2026-12-05)
