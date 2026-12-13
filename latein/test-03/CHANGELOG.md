@@ -1,3 +1,8 @@
+## v1.1.0 (2026-12-13) – Produktionsfreigabe vorbereitet
+- URL-only Cloud-Synchronisierung über bestehende RPCs; Test-03-Fortschritt und Prüfungsfeedback separat, Latein-Übersetzungshistorie gemeinsam.
+- Lokale Vorschau vor Migration gesichert, idempotente Offline-Warteschlange; keine Schemaänderung. Neue Tagesantworten werden per eindeutiger ID zusammengeführt. Bei historischen Vorschau-Zählständen aus mehreren Geräten wird der größere Zählstand erhalten.
+- Freigabe am 13.12.2026; Browserprüfung vor Veröffentlichung erforderlich. Originalfotos nicht erneut verfügbar, Archiv als freigegebene Stoffbasis.
+
 # Changelog
 
 ## v1.0.0 (2026-12-13) – lokale UX-Vorschau

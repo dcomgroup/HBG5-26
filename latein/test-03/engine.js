@@ -13,5 +13,14 @@ t.pct=Math.max(t.pct,Math.min(100,Math.floor(points),Math.floor(coverage*100)));
 if(t.pct===100&&!s.perfectDays.includes(date)){s.perfectDays.push(date);s.perfectDays.sort()}return t}
 function badges(s){return [s.started,s.perfectDays.length>=1,new Set(s.perfectDays).size>=3,s.perfectDays.some((a,i)=>s.perfectDays.slice(0,i).some(b=>distance(a,b)>=7))]}
 const cards=(words)=>words.flatMap(w=>["translation","reverse",...(w.grammar?["grammar"]:[])].map(dir=>({...w,dir,key:w.id+"|"+dir,prompt:dir==="reverse"?w.german:w.latin,answer:dir==="reverse"?w.latin:dir==="grammar"?w.grammar:w.german})));
-const api={day,daily,empty,state,choose,record,badges,cards};if(typeof module!=="undefined"&&module.exports)module.exports=api;else g.HBG_LATIN03=api;
+function mergeDay(s,remote,date){if(!remote||remote.date!==date)return;const t=daily(s,date);
+for(const [k,v] of Object.entries(remote.credits||{}))t.credits[k]=Math.max(t.credits[k]||0,Number(v)||0);
+Object.assign(t.words,remote.words||{});for(const d of ["translation","reverse"])Object.assign(t.directions[d],remote.directions?.[d]||{});
+t.attempts||={};Object.assign(t.attempts,remote.attempts||{});
+t.legacyAnswers=Math.max(t.legacyAnswers||0,remote.legacyAnswers||0);t.legacyCorrect=Math.max(t.legacyCorrect||0,remote.legacyCorrect||0);
+t.answers=t.legacyAnswers+Object.keys(t.attempts).length;t.correct=t.legacyCorrect+Object.values(t.attempts).filter(Boolean).length;
+const coverage=Math.min(1,Object.keys(t.words).length/10,Object.keys(t.directions.translation).length/4,Object.keys(t.directions.reverse).length/4);
+t.pct=Math.max(t.pct,remote.pct||0,Math.min(100,Math.floor(Object.values(t.credits).reduce((a,b)=>a+b,0)),Math.floor(coverage*100)));
+if(t.pct===100&&!s.perfectDays.includes(date)){s.perfectDays.push(date);s.perfectDays.sort()}}
+const api={day,daily,empty,state,choose,record,badges,cards,mergeDay};if(typeof module!=="undefined"&&module.exports)module.exports=api;else g.HBG_LATIN03=api;
 })(typeof window==="undefined"?globalThis:window);
