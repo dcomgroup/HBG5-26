@@ -7,3 +7,5 @@ for(const c of cs)E.record(s,c,true,{},now+3);assert.equal(s.today.pct,100);s.st
 for(const d of ["2026-12-14","2026-12-15","2026-12-20"]){assert.equal(E.daily(s,d).pct,0);for(const c of cs)E.record(s,c,true,{},Date.parse(d+"T12:00:00Z"));assert.equal(s.today.pct,100)}
 assert.deepEqual(E.badges(s),[true,true,true,true]);const r=JSON.parse(JSON.stringify(s));assert.deepEqual(E.badges(r),E.badges(s));assert.equal(E.daily(E.empty(),"2026-12-20").pct,0);
 const fresh=E.empty(),known=E.empty(),prior={};for(const c of cs)prior[c.key]={streak:3,interval:7,seen:now-86400000};for(const c of cs.filter(c=>c.dir!=="grammar").slice(0,16)){E.record(fresh,c,true,{},now);E.record(known,c,true,prior,now)}assert.ok(known.today.pct>=fresh.today.pct);assert.ok(Object.values(known.today.credits).reduce((a,b)=>a+b,0)>Object.values(fresh.today.credits).reduce((a,b)=>a+b,0));console.log("Latein Test 03: Tageswechsel, Lernfortschritt, Richtungstrennung, Wiederholung, Auszeichnungen OK");
+
+assert.equal(E.state({history:{[a.key]:{seen:1,streak:1}}},a,{[a.key]:{seen:2,streak:2}}).streak,2);

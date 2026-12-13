@@ -3,7 +3,7 @@ const day=d=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",
 const distance=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
 const empty=()=>({version:1,history:{},started:false,perfectDays:[],today:null});
 function daily(s,date){if(!s.today||s.today.date!==date)s.today={date,credits:{},words:{},directions:{translation:{},reverse:{}},answers:0,correct:0,pct:0};return s.today}
-function state(s,card,prior={}){return s.history[card.key]||prior[card.key]||{}}
+function state(s,card,prior={}){const a=s.history[card.key],b=prior[card.key];return a&&b?(Number(a.seen||0)>=Number(b.seen||0)?a:b):a||b||{}}
 function choose(cards,s,prior,date,random=Math.random){const t=daily(s,date);return cards.map(c=>{const h=state(s,c,prior);let w=!h.seen?100:Date.parse(h.due||0)<=Date.parse(date+"T23:59:59Z")?70:20;if(!t.credits[c.key])w+=50;if(h.last==="missed")w+=35;return {c,w:w+random()*15}}).sort((a,b)=>b.w-a.w).slice(0,8).map(x=>x.c)}
 function record(s,c,correct,prior,now){const date=day(new Date(now)),t=daily(s,date),h=state(s,c,prior),streak=correct?(h.streak||0)+1:0,interval=correct?[1,3,7,14,30,60,120][Math.min(streak-1,6)]:0;
 s.history[c.key]={streak,interval,seen:now,due:new Date(now+interval*86400000).toISOString(),last:correct?"known":"missed"};
