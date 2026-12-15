@@ -21,8 +21,8 @@ window.HBG_LATIN03_CLOUD=function(profile,key,s,cards,save,onChange){
   s.cloudPrepared=true;save();
  }
  function record(c,correct){const t=s.today;t.attempts||={};const id=crypto.randomUUID();t.attempts[id]=!!correct;
-  const state=s.history[c.key],m={started:s.started,perfectDays:s.perfectDays,today:{date:t.date,credits:{},words:{},directions:{translation:{},reverse:{}},attempts:{[id]:!!correct},pct:t.pct}};
-  if(t.credits[c.key]){m.today.credits[c.key]=t.credits[c.key];m.today.words[c.id]=true;if(m.today.directions[c.dir])m.today.directions[c.dir][c.id]=true}
+  const state=s.history[c.key],m={started:s.started,perfectDays:s.perfectDays,today:{policy:E.POLICY,date:t.date,credits:{},creditCaps:{},words:{},directions:{translation:{},reverse:{}},attempts:{[id]:!!correct}}};
+  if(t.credits[c.key]){m.today.credits[c.key]=t.credits[c.key];m.today.creditCaps[c.key]=t.creditCaps[c.key];m.today.words[c.id]=true;if(m.today.directions[c.dir])m.today.directions[c.dir][c.id]=true}
   enqueue(appId,c.key,{state,meta:m},state.seen);if(shared.has(c.key))enqueue(sharedId,c.key,{state},state.seen);save();void sync();
  }
  function exam(v){enqueue(appId,"exam",{meta:{exam:v}});save();void sync()}

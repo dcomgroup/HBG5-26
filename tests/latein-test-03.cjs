@@ -1,11 +1,29 @@
 const assert=require("node:assert/strict"),E=require("../latein/test-03/engine.js");
-const words=Array.from({length:20},(_,i)=>({id:"w"+i,latin:"l"+i,german:"g"+i,grammar:"f"+i})),cs=E.cards(words),s=E.empty(),now=Date.parse("2026-12-13T20:00:00+01:00"),a=cs[0];
-assert.equal(E.day(new Date("2026-12-13T23:05:00Z")),"2026-12-14");
-assert.equal(E.choose(cs,s,{},"2026-12-13",()=>0).length,8);
-E.record(s,a,true,{},now);const first=s.today.pct;E.record(s,a,true,{},now+1);assert.equal(s.today.pct,first);E.record(s,a,false,{},now+2);assert.equal(s.today.pct,first);assert.equal(s.history[a.key].streak,0);assert.equal(s.history[cs[1].key],undefined);
-for(const c of cs)E.record(s,c,true,{},now+3);assert.equal(s.today.pct,100);s.started=true;
-for(const d of ["2026-12-14","2026-12-15","2026-12-20"]){assert.equal(E.daily(s,d).pct,0);for(const c of cs)E.record(s,c,true,{},Date.parse(d+"T12:00:00Z"));assert.equal(s.today.pct,100)}
-assert.deepEqual(E.badges(s),[true,true,true,true]);const r=JSON.parse(JSON.stringify(s));assert.deepEqual(E.badges(r),E.badges(s));assert.equal(E.daily(E.empty(),"2026-12-20").pct,0);
-const fresh=E.empty(),known=E.empty(),prior={};for(const c of cs)prior[c.key]={streak:3,interval:7,seen:now-86400000};for(const c of cs.filter(c=>c.dir!=="grammar").slice(0,16)){E.record(fresh,c,true,{},now);E.record(known,c,true,prior,now)}assert.ok(known.today.pct>=fresh.today.pct);assert.ok(Object.values(known.today.credits).reduce((a,b)=>a+b,0)>Object.values(fresh.today.credits).reduce((a,b)=>a+b,0));console.log("Latein Test 03: Tageswechsel, Lernfortschritt, Richtungstrennung, Wiederholung, Auszeichnungen OK");
-
+const words=Array.from({length:32},(_,i)=>({id:"w"+i,latin:"l"+i,german:"g"+i,grammar:"f"+i})),cs=E.cards(words),tr=cs.filter(c=>c.dir==="translation"),s=E.empty(),now=Date.parse("2026-12-15T20:00:00+01:00"),date=E.day(new Date(now)),a=tr[0],review={...a,key:"incipere|translation",id:"incipere",review:true};
+assert.equal(E.day(new Date("2026-12-15T22:59:59Z")),"2026-12-15");
+assert.equal(E.day(new Date("2026-12-15T23:00:00Z")),"2026-12-16");
+assert.equal(E.choose(tr,s,{},date,()=>0).length,8);
+E.record(s,a,true,{},now);const first=s.today.pct;for(let i=0;i<20;i++)E.record(s,a,true,{},now+i+1);assert.equal(s.today.pct,first);
+E.record(s,cs[1],true,{},now+30);E.record(s,cs[2],true,{},now+31);assert.equal(s.today.pct,first);assert.equal(E.score(s.today).count,1);
+E.record(s,review,true,{},now+32);assert.equal(s.today.pct,first);
+const fresh=E.empty();for(const c of tr.slice(0,8))E.record(fresh,c,true,{},now);assert.equal(fresh.today.pct,25);
+for(const c of tr.slice(8,31))E.record(fresh,c,true,{},now);assert.equal(fresh.today.pct,96);E.record(fresh,tr[31],true,{},now);assert.equal(fresh.today.pct,100);
+fresh.started=true;const snapshot=JSON.parse(JSON.stringify(fresh.today)),past=JSON.parse(JSON.stringify(fresh.history));
+const tomorrow="2026-12-16",next=Date.parse(tomorrow+"T12:00:00Z");assert.equal(E.daily(fresh,tomorrow).pct,0);assert.deepEqual(fresh.history,past);assert.equal(E.badges(fresh)[1],true);
+E.mergeDay(fresh,snapshot,tomorrow);assert.equal(fresh.today.pct,0);
+E.mergeDay(fresh,{date:tomorrow,pct:100,credits:{},attempts:{}},tomorrow);assert.equal(fresh.today.pct,0);
+for(const c of tr.slice(0,8))E.record(fresh,c,true,{},next);assert.ok(fresh.today.pct>25&&fresh.today.pct<50);
+for(const c of tr.slice(8,23))E.record(fresh,c,true,{},next);assert.ok(fresh.today.pct<100);
+E.record(fresh,tr[23],true,{},next);assert.equal(fresh.today.pct,100);
+for(const d of ["2026-12-17","2026-12-22"]){assert.equal(E.daily(fresh,d).pct,0);for(const c of tr)E.record(fresh,c,true,{},Date.parse(d+"T12:00:00Z"));assert.equal(fresh.today.pct,100)}
+assert.deepEqual(E.badges(fresh),[true,true,true,true]);
+const err=E.empty();E.record(err,a,false,{},now);E.record(err,a,true,{},now+1);assert.ok(err.today.credits[a.key]<100);
+const before=err.today.pct;E.record(err,a,false,{},now+2);assert.equal(err.today.pct,before);assert.equal(err.history[a.key].streak,0);assert.equal(err.history[cs[1].key],undefined);
+for(const c of tr)E.record(err,c,true,{},now+3);assert.ok(err.today.pct<100);
+for(const c of tr)E.record(err,c,true,{},now+4);assert.equal(err.today.pct,100);
+const migrated=E.empty();migrated.perfectDays=[date];migrated.today={date,pct:100,credits:Object.fromEntries(tr.slice(0,10).map(c=>[c.key,15])),answers:10,correct:10};
+assert.ok(E.daily(migrated,date).pct<100);assert.equal(E.badges(migrated)[1],true);
+const other=E.empty();E.mergeDay(other,{date,pct:100,credits:{[a.key]:15},attempts:{}},date);assert.ok(other.today.pct<10);E.mergeDay(other,{date,policy:E.POLICY,credits:{[a.key]:100},attempts:{a:true}},date);E.mergeDay(other,{date,policy:E.POLICY,credits:{[a.key]:100},attempts:{a:true}},date);assert.equal(other.today.answers,1);
 assert.equal(E.state({history:{[a.key]:{seen:1,streak:1}}},a,{[a.key]:{seen:2,streak:2}}).streak,2);
+assert.equal(E.daily(JSON.parse(JSON.stringify(fresh)),"2026-12-23").pct,0);
+console.log("PASS Latin 03: 32 fresh words, 24 review words, single-direction target, error recovery, no farming, Berlin midnight, stale cloud merge, badges and legacy migration");
